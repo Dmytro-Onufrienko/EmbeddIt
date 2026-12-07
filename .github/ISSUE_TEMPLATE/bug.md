@@ -1,19 +1,19 @@
 ---
-name: Баг
-about: Щось працює не так, як очікується
+name: Bug
+about: Something does not work as expected
 labels: bug
 ---
 
-## Кроки відтворення
+## Steps to reproduce
 
 1. 
 
-## Очікувано
+## Expected
 
 
-## Фактично
+## Actual
 
 
-## Пріоритет
+## Priority
 
-<!-- P0 — блокує роботу, P1 — важливо, P2 — може почекати -->
+<!-- P0 blocks work, P1 important, P2 can wait -->

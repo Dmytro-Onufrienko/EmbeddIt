@@ -1,11 +1,11 @@
 # Devlog
 
-Раз на тиждень, ~5 речень. Формат:
+Once a week, ~5 sentences. Format:
 
 ```
-## Тиждень N (дд.мм–дд.мм.рррр)
+## Week N (dd.mm–dd.mm.yyyy)
 **Done:** …
 **Next:** …
-**Risks:** ризик → на що впливає → що пропоную
-**Перемога тижня:** …
+**Risks:** risk → impact → what I propose
+**Win of the week:** …
 ```

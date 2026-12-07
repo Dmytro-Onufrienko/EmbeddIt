@@ -1,21 +1,21 @@
 ---
-name: Фіча
-about: Нова функціональність або зміна поведінки
+name: Feature
+about: New functionality or a change in behavior
 labels: feature
 ---
 
-## Навіщо
+## Why
 
-<!-- Яку проблему користувача це вирішує -->
+<!-- What user problem does this solve -->
 
-## Уточнювальні питання (до старту)
-
-- [ ] 
-
-## Критерії готовності
+## Clarifying questions (before starting)
 
 - [ ] 
 
-## Ризики
+## Acceptance criteria
 
-<!-- Ризик → на що впливає → як знизити -->
+- [ ] 
+
+## Risks
+
+<!-- Risk → impact → mitigation -->

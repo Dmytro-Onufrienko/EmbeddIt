@@ -1,18 +1,18 @@
-## Що зроблено
+## What was done
 
 Closes #
 
-## Як перевірено
+## How it was tested
 
 
-## Що залишилось або викликає сумніви
+## What is left or uncertain
 
 
-## Чек-лист самоперевірки
+## Self-check
 
-- [ ] Перечитав задачу і критерії готовності; кожен критерій виконано
-- [ ] Перевірив порожні, помилкові та граничні випадки, а не лише «щасливий шлях»
-- [ ] Тести на нову логіку написані й проходять; lint і типи чисті
-- [ ] Переглянув свій diff повністю, як рев'юер: немає налагоджувального коду, TODO без тікета, зайвих змін
-- [ ] Вручну пройшов сценарій так, як його пройде користувач
-- [ ] Якщо щось було незрозуміло, запитав до здачі, а не після
+- [ ] Re-read the task and acceptance criteria; every criterion is met
+- [ ] Checked empty, invalid and edge cases, not only the happy path
+- [ ] Tests for new logic are written and pass; lint and types are clean
+- [ ] Reviewed the whole diff as a reviewer: no debug code, no TODO without an issue, no unrelated changes
+- [ ] Walked through the scenario manually, the way a user would
+- [ ] Asked about anything unclear before submitting, not after

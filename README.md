@@ -1,0 +1,40 @@
+# EmbeddIt
+
+Learn C, C++, Rust and embedded development right in the browser: lessons, tasks with automatic checks, and microcontroller simulation. Each language has its own course; embedded courses accept solutions in any supported language.
+
+> Work in progress. The prototype lives in a private repo; its code is being moved here step by step.
+
+## Stack
+
+- `apps/web`: Next.js (App Router), TypeScript
+- `apps/api`: NestJS, PostgreSQL (`pg`)
+- pnpm workspaces, Vitest, ESLint, GitHub Actions, Docker Compose
+
+## Quick start
+
+Requirements: Node 24, pnpm 11, Docker.
+
+```bash
+cp .env.example .env
+pnpm install
+pnpm db:up        # PostgreSQL in Docker
+pnpm dev          # web: http://localhost:3000, api: http://localhost:3001/health
+```
+
+The whole backend in Docker: `docker compose up --build`.
+
+## Checks
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+CI runs the same checks on every push and pull request.
+
+## Process
+
+Every change goes through an issue (clarifying questions and acceptance criteria) and a PR with the self-check list. Progress is in [DEVLOG.md](DEVLOG.md).
+
+## License
+
+Code: [MIT](LICENSE). The license for course content will be chosen later.

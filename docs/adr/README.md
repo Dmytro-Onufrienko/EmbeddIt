@@ -1,0 +1,10 @@
+# Architecture Decision Records
+
+One file per decision, numbered, never rewritten after acceptance: a changed decision gets a new ADR that supersedes the old one.
+
+Format: Context → Decision → Consequences → Alternatives considered.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [001](001-stack-and-monorepo.md) | Stack and monorepo | Accepted |
+| [002](002-course-model-and-language-plugins.md) | Course model and language plugins | Proposed |

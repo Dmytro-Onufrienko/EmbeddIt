@@ -33,7 +33,7 @@ CI runs the same checks on every push and pull request.
 
 ## Process
 
-Every change goes through an issue (clarifying questions and acceptance criteria) and a PR with the self-check list. Progress is in [DEVLOG.md](DEVLOG.md).
+Every change goes through an issue (clarifying questions and acceptance criteria) and a PR with the self-check list. Progress is in [DEVLOG.md](DEVLOG.md), architecture decisions in [docs/adr](docs/adr/README.md).
 
 ## License
 

@@ -7,4 +7,5 @@ Format: Context → Decision → Consequences → Alternatives considered.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [001](001-stack-and-monorepo.md) | Stack and monorepo | Accepted |
-| [002](002-course-model-and-language-plugins.md) | Course model and language plugins | Proposed |
+| [002](002-course-model-and-language-plugins.md) | Course model and language plugins | Accepted |
+| [003](003-data-and-accounts.md) | Data access and accounts | Proposed |

@@ -1,6 +1,6 @@
 # ADR-002: Course model and language plugins
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-08
 
 ## Context

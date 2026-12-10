@@ -7,6 +7,7 @@
  */
 export const RUNTIME_ASSETS = {
   clang: { package: "@yowasp/clang", version: "22.0.0-git20542-10", dir: "gen" },
+  monaco: { package: "monaco-editor", version: "0.57.0", dir: "min" },
 } as const;
 
 export type RuntimeAssetName = keyof typeof RUNTIME_ASSETS;

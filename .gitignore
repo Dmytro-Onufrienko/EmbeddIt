@@ -10,3 +10,5 @@ next-env.d.ts
 .DS_Store
 .vercel
 apps/web/public/rt/
+test-results/
+playwright-report/

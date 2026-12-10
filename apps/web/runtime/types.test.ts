@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkLimits, DEFAULT_LIMITS, validateSourceFiles } from "./types";
+import { checkLimits, DEFAULT_LIMITS, validateSourceFiles } from "./types.ts";
 
 const files = (...paths: string[]) => paths.map((path) => ({ path, content: "" }));
 

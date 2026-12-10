@@ -1,10 +1,10 @@
 import { commands } from "@yowasp/clang";
 import { WASI } from "node:wasi";
 import { describe, expect, test } from "vitest";
-import { UNDEFINED_BEHAVIOR_KINDS, type CompileRequest, type CompileResult } from "../types";
-import { compileWasm, type Toolchain } from "./compile";
-import { parseDiagnostics } from "./diagnostics";
-import { WORK_EXPORT } from "./instrument";
+import { UNDEFINED_BEHAVIOR_KINDS, type CompileRequest, type CompileResult } from "../types.ts";
+import { compileWasm, type Toolchain } from "./compile.ts";
+import { parseDiagnostics } from "./diagnostics.ts";
+import { WORK_EXPORT } from "./instrument.ts";
 
 const TIMEOUT = 300_000;
 const toolchain = commands as unknown as Toolchain;

@@ -33,7 +33,7 @@
  * named array (local or global) is cast and dereferenced in the same expression; it is checked once the
  * pointer is stored in a variable or passed to a function, and for heap pointers and struct member access.
  */
-import { UNDEFINED_BEHAVIOR_KINDS, type SourceFile } from "../types";
+import { UNDEFINED_BEHAVIOR_KINDS, type SourceFile } from "../types.ts";
 
 export const SUPPORT_DIR = "__embeddit";
 

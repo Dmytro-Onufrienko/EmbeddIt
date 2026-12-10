@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { WASI } from "node:wasi";
 import { describe, expect, test } from "vitest";
-import { BUDGET_EXPORT, DEPTH_EXCEEDED_EXPORT, DEPTH_EXPORT, DEPTH_LIMIT_EXPORT, FRAME_BASE, instrument, InstrumentError, MIN_SP_EXPORT, WORK_EXPORT } from "./instrument";
+import { BUDGET_EXPORT, DEPTH_EXCEEDED_EXPORT, DEPTH_EXPORT, DEPTH_LIMIT_EXPORT, FRAME_BASE, instrument, InstrumentError, MIN_SP_EXPORT, WORK_EXPORT } from "./instrument.ts";
 
 const COMPILE_TIMEOUT = 120_000;
 type Bytes = Uint8Array<ArrayBuffer>;

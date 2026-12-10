@@ -13,8 +13,8 @@
  * WASI calls the shim cannot serve (sockets, signals) return an error code to the program instead of failing.
  */
 import { ConsoleStdout, File, OpenFile, PreopenDirectory, WASI, WASIProcExit, type Fd } from "@bjorn3/browser_wasi_shim";
-import { checkLimits, UNDEFINED_BEHAVIOR_KINDS, type Fault, type RunRequest, type RunResult, type WasmMetrics } from "../types";
-import { BUDGET_EXPORT, DEPTH_EXCEEDED_EXPORT, DEPTH_EXPORT, DEPTH_LIMIT_EXPORT, DEPTH_MAX_EXPORT, MIN_SP_EXPORT, WORK_EXPORT } from "./instrument";
+import { checkLimits, UNDEFINED_BEHAVIOR_KINDS, type Fault, type RunRequest, type RunResult, type WasmMetrics } from "../types.ts";
+import { BUDGET_EXPORT, DEPTH_EXCEEDED_EXPORT, DEPTH_EXPORT, DEPTH_LIMIT_EXPORT, DEPTH_MAX_EXPORT, MIN_SP_EXPORT, WORK_EXPORT } from "./instrument.ts";
 
 /**
  * Stack limit in depth units (see instrument.ts: each call costs params + locals + FRAME_BASE of the callee).

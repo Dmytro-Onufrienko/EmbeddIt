@@ -12,11 +12,11 @@
  * Hidden task files (e.g. a function task's harness.c) are not secret: diagnostics may quote them.
  * A time limit for the compiler is enforced by the caller, which terminates the worker.
  */
-import { checkLanguage } from "../languages";
-import { validateSourceFiles, type CompileRequest, type CompileResult, type Diagnostic } from "../types";
-import { cleanLog, parseDiagnostics } from "./diagnostics";
-import { instrument, InstrumentError } from "./instrument";
-import { SUPPORT_COMPILE_FLAGS, SUPPORT_DIR, SUPPORT_LINK_FLAGS, supportFiles } from "./support";
+import { checkLanguage } from "../languages.ts";
+import { validateSourceFiles, type CompileRequest, type CompileResult, type Diagnostic } from "../types.ts";
+import { cleanLog, parseDiagnostics } from "./diagnostics.ts";
+import { instrument, InstrumentError } from "./instrument.ts";
+import { SUPPORT_COMPILE_FLAGS, SUPPORT_DIR, SUPPORT_LINK_FLAGS, supportFiles } from "./support.ts";
 
 export type Tree = { [name: string]: Tree | string | Uint8Array };
 export type ToolOptions = {

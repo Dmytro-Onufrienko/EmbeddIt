@@ -1,8 +1,8 @@
 import { commands } from "@yowasp/clang";
 import { describe, expect, test } from "vitest";
-import type { Limits, OptimizationLevel } from "../types";
-import { compileWasm, type Toolchain } from "./compile";
-import { runWasm } from "./run";
+import type { Limits, OptimizationLevel } from "../types.ts";
+import { compileWasm, type Toolchain } from "./compile.ts";
+import { runWasm } from "./run.ts";
 
 const TIMEOUT = 300_000;
 const LIMITS: Limits = { work: 50_000_000, memoryBytes: 64 << 20, outputBytes: 1 << 20, wallMs: 10_000 };

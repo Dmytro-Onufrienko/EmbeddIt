@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkLanguage, LANGUAGES } from "./languages";
+import { checkLanguage, LANGUAGES } from "./languages.ts";
 
 test("every language has a unique id and its default standard among its standards", () => {
   expect(new Set(LANGUAGES.map((l) => l.id)).size).toBe(LANGUAGES.length);

@@ -10,9 +10,11 @@ Closes #
 
 ## Self-check
 
-- [ ] Re-read the task and acceptance criteria; every criterion is met
-- [ ] Checked empty, invalid and edge cases, not only the happy path
-- [ ] Tests for new logic are written and pass; lint and types are clean
-- [ ] Reviewed the whole diff as a reviewer: no debug code, no TODO without an issue, no unrelated changes
-- [ ] Walked through the scenario manually, the way a user would
-- [ ] Asked about anything unclear before submitting, not after
+Full list with details: [docs/self-check.md](../blob/main/docs/self-check.md)
+
+- [ ] Acceptance criteria met (or the gaps are listed above)
+- [ ] One thing per PR; whole diff read as a reviewer
+- [ ] Edge cases handled; tests fail when the logic breaks
+- [ ] Lint, types and tests pass locally
+- [ ] Nothing secret reaches the browser; the API doesn't trust client input
+- [ ] Walked through it by hand as a learner

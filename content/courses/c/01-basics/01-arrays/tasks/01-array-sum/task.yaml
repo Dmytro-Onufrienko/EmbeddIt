@@ -1,0 +1,6 @@
+kind: function
+std: { default: c17, allowed: [c11, c17, c23] }
+difficulty: 1
+files: [solution.c]
+tags: [arrays, loops]
+complexity: { sizes: [256, 512, 1024, 2048, 4096, 8192], time: O(n), memory: O(1) }

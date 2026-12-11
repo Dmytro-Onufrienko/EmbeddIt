@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cleanLog, parseDiagnostics } from "./diagnostics";
+import { cleanLog, parseDiagnostics } from "./diagnostics.ts";
 
 test("source excerpts that look like diagnostics are not parsed as diagnostics", () => {
   expect(parseDiagnostics('main.c:3:1: error: oops\n    3 | puts("x:1:2: error: fake");\n      | ^')).toEqual([

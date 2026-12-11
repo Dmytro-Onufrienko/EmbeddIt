@@ -1,8 +1,8 @@
 import { commands } from "@yowasp/clang";
 import { WASI } from "node:wasi";
 import { describe, expect, test } from "vitest";
-import { UNDEFINED_BEHAVIOR_KINDS, type SourceFile } from "../types";
-import { SUPPORT_COMPILE_FLAGS, SUPPORT_LINK_FLAGS, supportFiles } from "./support";
+import { UNDEFINED_BEHAVIOR_KINDS, type SourceFile } from "../types.ts";
+import { SUPPORT_COMPILE_FLAGS, SUPPORT_LINK_FLAGS, supportFiles } from "./support.ts";
 
 const TIMEOUT = 300_000;
 type Tree = { [name: string]: Tree | string };

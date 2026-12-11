@@ -1,4 +1,4 @@
-import type { CompileRequest, RuntimeKind } from "./types";
+import type { CompileRequest, RuntimeKind } from "./types.ts";
 
 /** A language course content can use (ADR-002). UI and judge read these fields, never branch on `id`. */
 export type LanguagePlugin = {

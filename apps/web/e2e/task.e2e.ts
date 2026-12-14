@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { typeCode } from "./helpers";
 
-const TASK = "/tasks/c/01-basics/01-arrays/01-array-sum";
+const TASK = "/en/tasks/c/01-basics/01-arrays/01-array-sum";
 const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n";
 
 test("the home page links to the task", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en");
   await page.getByRole("link", { name: "Sum of an array" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sum of an array");
 });

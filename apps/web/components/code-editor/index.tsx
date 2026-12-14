@@ -5,6 +5,8 @@ import { useMessages } from "../../lib/i18n/client";
 import styles from "./code-editor.module.css";
 import type { CodeEditorProps } from "./MonacoEditor";
 
+export { FileTabs } from "./FileTabs";
+
 function Loading() {
   return <p>{useMessages().editor.loading}</p>;
 }

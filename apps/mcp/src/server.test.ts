@@ -60,6 +60,17 @@ describe("MCP server", () => {
     TIMEOUT,
   );
 
+  test(
+    "judge_solution takes files by path and refuses files the learner cannot edit",
+    async () => {
+      expect((await call("judge_solution", { slug: SAMPLE, files: { "solution.c": SOLUTION }, mode: "run" })).data).toMatchObject({ verdict: "AC" });
+      const result = await call("judge_solution", { slug: SAMPLE, files: { "harness.c": "" } });
+      expect(result).toMatchObject({ isError: true });
+      expect(result.text).toContain("not editable in this task: harness.c");
+    },
+    TIMEOUT,
+  );
+
   test("verify_task passes the sample", async () => expect((await call("verify_task", { slug: SAMPLE })).data).toEqual({ ok: true, problems: [] }), TIMEOUT);
 
   test("a slug cannot leave the content folder", async () => {

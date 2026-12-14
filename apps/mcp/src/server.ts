@@ -92,12 +92,21 @@ export function createServer(runtime: Runtime): McpServer {
     "judge_solution",
     {
       description: "Judge a solution as the site does. run: visible tests only. submit: every test, then complexity on generated inputs. Hidden tests report only their verdict.",
-      inputSchema: { slug, code: z.string().describe("The editable file's content"), mode: z.enum(["run", "submit"]).default("submit") },
+      inputSchema: {
+        slug,
+        code: z.string().optional().describe("The editable file's content, for a task with one editable file"),
+        files: z.record(z.string(), z.string()).optional().describe("Editable files by path, as get_task lists them"),
+        mode: z.enum(["run", "submit"]).default("submit"),
+      },
     },
-    async ({ slug, code, mode }) => {
+    async ({ slug, code, files, mode }) => {
       const t = await load(slug);
-      if (t.files.length !== 1) return failure("this task has several editable files; not supported yet");
-      return json(report(await judge(runtime, judgeTask(t, runtime), [{ path: t.files[0]!, content: code }], mode)));
+      const user = files ?? (code !== undefined && t.files.length === 1 ? { [t.files[0]!]: code } : undefined);
+      if (!user) return failure(`pass files with: ${t.files.join(", ")}`);
+      const unknown = Object.keys(user).filter((path) => !t.files.includes(path));
+      if (unknown.length > 0) return failure(`not editable in this task: ${unknown.join(", ")}; editable: ${t.files.join(", ")}`);
+      const sources = Object.entries(user).map(([path, content]) => ({ path, content }));
+      return json(report(await judge(runtime, judgeTask(t, runtime), sources, mode)));
     },
   );
 

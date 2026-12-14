@@ -3,7 +3,7 @@
 import { judge, type JudgeResult } from "@embeddit/judge";
 import { LANGUAGES, type Diagnostic } from "@embeddit/runtime";
 import { useMemo, useState } from "react";
-import { CodeEditor } from "../../components/code-editor";
+import { CodeEditor, FileTabs } from "../../components/code-editor";
 import { Markdown } from "../../components/Markdown";
 import { RunStatus } from "../../components/RunStatus";
 import { useMessages } from "../../lib/i18n/client";
@@ -20,7 +20,10 @@ export function TaskView({ task }: { task: PageTask }) {
   const language = LANGUAGES.find((l) => l.id === task.judge.language)!;
   const judgeTask = useMemo(() => clientJudgeTask(task.judge), [task]);
   const { busy, error, withRuntime } = useRuntime();
-  const [code, setCode] = useState(task.starter);
+  const starter = useMemo(() => Object.fromEntries(task.files.filter((f) => !f.readOnly).map((f) => [f.path, f.content])), [task]);
+  const [code, setCode] = useState<Record<string, string>>(starter);
+  const [active, setActive] = useState(task.files[0]!.path);
+  const shown = task.files.find((f) => f.path === active)!;
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
   const [outcome, setOutcome] = useState<{ mode: Mode; result: JudgeResult } | null>(null);
 
@@ -28,7 +31,7 @@ export function TaskView({ task }: { task: PageTask }) {
     setOutcome(null);
     const result = await withRuntime((runtime, step) => {
       step(mode === "run" ? m.runningExamples : m.judging);
-      return judge(runtime, judgeTask, [{ path: task.file, content: code }], mode);
+      return judge(runtime, judgeTask, Object.entries(code).map(([path, content]) => ({ path, content })), mode);
     });
     if (!result) return;
     setDiagnostics(result.compile.diagnostics);
@@ -40,7 +43,15 @@ export function TaskView({ task }: { task: PageTask }) {
       <h1>{task.title}</h1>
       <Markdown html={task.statementHtml} />
       <Hints hints={task.hints} />
-      <CodeEditor value={code} onChange={setCode} language={language.monacoLanguage} file={task.file} diagnostics={diagnostics} />
+      {task.files.length > 1 && <FileTabs files={task.files} active={active} onSelect={setActive} readOnlyLabel={m.readOnly} />}
+      <CodeEditor
+        value={shown.readOnly ? shown.content : code[active]!}
+        onChange={(value) => !shown.readOnly && setCode((files) => ({ ...files, [active]: value }))}
+        language={language.monacoLanguage}
+        file={active}
+        diagnostics={diagnostics}
+        readOnly={shown.readOnly}
+      />
       <p className="actions">
         <button type="button" className="primary" onClick={() => check("submit")} disabled={busy !== null}>
           {m.submit}
@@ -48,7 +59,7 @@ export function TaskView({ task }: { task: PageTask }) {
         <button type="button" onClick={() => check("run")} disabled={busy !== null}>
           {m.run}
         </button>
-        <button type="button" onClick={() => setCode(task.starter)} disabled={busy !== null}>
+        <button type="button" onClick={() => setCode(starter)} disabled={busy !== null}>
           {m.reset}
         </button>
       </p>

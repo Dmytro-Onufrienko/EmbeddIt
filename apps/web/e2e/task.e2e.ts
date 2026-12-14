@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+import { typeCode } from "./editor";
+
+const TASK = "/tasks/c/01-basics/01-arrays/01-array-sum";
+const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n";
+
+test("the home page links to the task", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sum of an array" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sum of an array");
+});
+
+test("the starter fails Run on a visible test", async ({ page }) => {
+  await page.goto(TASK);
+  await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Run" }).click();
+
+  await expect(page.getByTestId("verdict")).toHaveText("Wrong answer", { timeout: 120_000 });
+  await expect(page.getByTestId("test").first()).toContainText("Test 1: Wrong answer");
+});
+
+test("an int total overflows on a hidden test", async ({ page }) => {
+  await page.goto(TASK);
+  await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 60_000 });
+  await typeCode(page, SOLUTION.replace("long long s =", "int s ="));
+  await page.getByRole("button", { name: "Submit" }).click();
+
+  await expect(page.getByTestId("verdict")).toHaveText("Runtime error", { timeout: 120_000 });
+  await expect(page.getByTestId("test").last()).toContainText("Test 3 (hidden): Runtime error");
+});
+
+test("a correct solution is accepted with its complexity", async ({ page }) => {
+  await page.goto(TASK);
+  await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 60_000 });
+  await typeCode(page, SOLUTION);
+  await page.getByRole("button", { name: "Submit" }).click();
+
+  await expect(page.getByTestId("verdict")).toHaveText("Accepted", { timeout: 120_000 });
+  await expect(page.getByTestId("complexity")).toContainText("Time: O(n), as expected");
+  await expect(page.getByRole("region", { name: "Solution note" })).toBeVisible();
+});

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LANGUAGES } from "../../runtime/languages.ts";
 import { pageRuntime } from "../../runtime/page-runtime.ts";
 import { DEFAULT_LIMITS, type Diagnostic, type RunResult } from "../../runtime/types.ts";
+import { describeFault } from "../describe-fault.ts";
 
 const CodeEditor = dynamic(() => import("../../editor/CodeEditor.tsx"), { ssr: false, loading: () => <p>Loading the editor…</p> });
 
@@ -14,14 +15,6 @@ const STARTER: Record<string, string> = {
 };
 
 type Status = { type: "idle" } | { type: "busy"; message: string } | { type: "done"; result: RunResult } | { type: "compile-error" } | { type: "failed"; message: string };
-
-function describeFault(result: RunResult): string {
-  const { fault } = result;
-  if (!fault) return `Exit code ${result.exitCode}`;
-  if (fault.type === "undefined-behavior") return `Undefined behavior: ${fault.ub.kind}${fault.ub.line ? ` (line ${fault.ub.line})` : ""}`;
-  if (fault.type === "crash") return `Crash: ${fault.message}`;
-  return `Stopped: ${fault.type}`;
-}
 
 export default function Playground() {
   const [languageId, setLanguageId] = useState("c");

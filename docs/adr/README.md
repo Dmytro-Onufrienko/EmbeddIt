@@ -12,3 +12,4 @@ Format: Context → Decision → Consequences → Alternatives considered.
 | [004](004-c-cpp-in-the-browser.md) | C and C++ in the browser | Proposed |
 | [005](005-mcp-server.md) | MCP server for content and the judge | Proposed |
 | [006](006-workspace-packages.md) | Domain code in workspace packages | Proposed |
+| [007](007-server-side-judging.md) | Server-side judging | Proposed |

@@ -1,9 +1,0 @@
-import type { JudgeTask } from "@embeddit/judge";
-import type { PageTask } from "./page-task";
-
-/** The judge's input in the browser: generated cases come with the page instead of being generated there. */
-export function clientJudgeTask({ complexity, ...rest }: PageTask["judge"]): JudgeTask {
-  if (!complexity) return rest;
-  const { cases, ...declared } = complexity;
-  return { ...rest, complexity: { ...declared, generate: (n) => cases.find((c) => c.n === n)! } };
-}

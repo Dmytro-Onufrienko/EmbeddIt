@@ -16,21 +16,20 @@ function pageRuntime(): Promise<Runtime> {
 }
 
 /**
- * Runs work on the page's runtime: loads the compiler with progress, reports what is happening (`busy`),
- * and turns a failure of the runtime itself into `error`. Faults of the user's program are results, not errors.
+ * Runs work on the page's runtime (`withRuntime`: loads the compiler with progress) or elsewhere (`withBusy`:
+ * a request to the API), reports what is happening (`busy`), and turns a failure into `error`.
+ * Faults of the user's program are results, not errors.
  */
 export function useRuntime() {
   const m = useMessages();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function withRuntime<T>(work: (runtime: Runtime, step: (message: string) => void) => Promise<T>): Promise<T | undefined> {
+  async function withBusy<T>(message: string, work: (step: (message: string) => void) => Promise<T>): Promise<T | undefined> {
     setError(null);
-    setBusy(m.runtime.loading);
+    setBusy(message);
     try {
-      const loaded = await pageRuntime();
-      await loaded.load((done, total) => setBusy(m.runtime.loadingPercent(Math.round((100 * done) / total))));
-      return await work(loaded, setBusy);
+      return await work(setBusy);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -38,5 +37,12 @@ export function useRuntime() {
     }
   }
 
-  return { busy, error, withRuntime };
+  const withRuntime = <T>(work: (runtime: Runtime, step: (message: string) => void) => Promise<T>) =>
+    withBusy(m.runtime.loading, async (step) => {
+      const loaded = await pageRuntime();
+      await loaded.load((done, total) => step(m.runtime.loadingPercent(Math.round((100 * done) / total))));
+      return work(loaded, step);
+    });
+
+  return { busy, error, withRuntime, withBusy };
 }

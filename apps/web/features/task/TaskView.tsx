@@ -1,38 +1,45 @@
 "use client";
 
-import { judge, type JudgeResult } from "@embeddit/judge";
+import { judge, type PublicJudgeResult } from "@embeddit/judge";
 import { LANGUAGES, type Diagnostic } from "@embeddit/runtime";
 import { useMemo, useState } from "react";
 import { CodeEditor, FileTabs } from "../../components/code-editor";
 import { Markdown } from "../../components/Markdown";
 import { RunStatus } from "../../components/RunStatus";
+import { ApiError, submit } from "../../lib/api";
 import { useMessages } from "../../lib/i18n/client";
 import { useRuntime } from "../../lib/use-runtime";
 import { Hints } from "./Hints";
 import type { PageTask } from "./page-task";
 import { ResultPanel } from "./ResultPanel";
-import { clientJudgeTask } from "./client-judge-task";
 
 type Mode = "run" | "submit";
 
 export function TaskView({ task }: { task: PageTask }) {
   const m = useMessages().task;
-  const language = LANGUAGES.find((l) => l.id === task.judge.language)!;
-  const judgeTask = useMemo(() => clientJudgeTask(task.judge), [task]);
-  const { busy, error, withRuntime } = useRuntime();
+  const language = LANGUAGES.find((l) => l.id === task.run.language)!;
+  const { busy, error, withRuntime, withBusy } = useRuntime();
   const starter = useMemo(() => Object.fromEntries(task.files.filter((f) => !f.readOnly).map((f) => [f.path, f.content])), [task]);
   const [code, setCode] = useState<Record<string, string>>(starter);
   const [active, setActive] = useState(task.files[0]!.path);
   const shown = task.files.find((f) => f.path === active)!;
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
-  const [outcome, setOutcome] = useState<{ mode: Mode; result: JudgeResult } | null>(null);
+  const [outcome, setOutcome] = useState<{ mode: Mode; result: PublicJudgeResult } | null>(null);
 
   async function check(mode: Mode) {
     setOutcome(null);
-    const result = await withRuntime((runtime, step) => {
-      step(mode === "run" ? m.runningExamples : m.judging);
-      return judge(runtime, judgeTask, Object.entries(code).map(([path, content]) => ({ path, content })), mode);
-    });
+    // Run: visible tests in the browser, instantly. Submit: every test on the server, which keeps the hidden ones.
+    const result =
+      mode === "run"
+        ? await withRuntime((runtime, step) => {
+            step(m.runningExamples);
+            return judge(runtime, task.run, Object.entries(code).map(([path, content]) => ({ path, content })), "run");
+          })
+        : await withBusy(m.judging, () =>
+            submit(task.slug, code).catch((e: unknown) => {
+              throw e instanceof ApiError && e.status === 503 ? new Error(m.judgesBusy) : e;
+            }),
+          );
     if (!result) return;
     setDiagnostics(result.compile.diagnostics);
     setOutcome({ mode, result });

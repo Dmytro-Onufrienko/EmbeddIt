@@ -1,7 +1,7 @@
+import { taskSlugs } from "@embeddit/content";
 import type { Metadata } from "next";
-import { taskSlugs } from "../../../content/catalog";
-import { pageTask } from "../../../content/page-task";
-import TaskView from "./TaskView";
+import { pageTask } from "../../../features/task/page-task";
+import { TaskView } from "../../../features/task/TaskView";
 
 /** Every task is built ahead of time; other paths are 404. */
 export const dynamicParams = false;

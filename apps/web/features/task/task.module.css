@@ -1,0 +1,43 @@
+.result {
+  margin-top: 1rem;
+}
+
+.accepted {
+  color: var(--ok);
+}
+
+.rejected {
+  color: var(--bad);
+}
+
+.tests {
+  list-style: none;
+  padding: 0;
+}
+
+.tests > li {
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  border-left: 3px solid var(--border);
+  margin-bottom: 0.25rem;
+}
+
+.passed {
+  border-left-color: var(--ok) !important;
+}
+
+.failed {
+  border-left-color: var(--bad) !important;
+}
+
+.io dt {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.io dd {
+  margin: 0;
+}
+
+.line {
+  display: block;
+}

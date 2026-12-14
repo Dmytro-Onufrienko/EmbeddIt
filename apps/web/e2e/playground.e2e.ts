@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { typeCode } from "./editor";
+import { typeCode } from "./helpers";
 
 test("the editor loads and a C program compiles and runs", async ({ page }) => {
   const missing: string[] = [];

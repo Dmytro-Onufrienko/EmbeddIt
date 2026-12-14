@@ -10,6 +10,22 @@ Learn C, C++, Rust and embedded development right in the browser: lessons, tasks
 - `apps/api`: NestJS, PostgreSQL (`pg`)
 - pnpm workspaces, Vitest, ESLint, GitHub Actions, Docker Compose
 
+## Layout
+
+```
+packages/
+  runtime/   Runtime contract, language plugins, C/C++ in wasm (browser and Node)
+  judge/     verdicts, output comparison, complexity grading
+  content/   task format, loader, catalog, task check (Node only)
+apps/
+  web/       Next.js UI: app/ (routes), features/ (task, playground), components/, lib/
+  mcp/       MCP server over the content and the judge
+  api/       NestJS API
+content/     courses as files
+```
+
+Dependencies go one way: `runtime` ← `judge` ← `content` ← apps ([ADR-006](docs/adr/006-workspace-packages.md)).
+
 ## Quick start
 
 Requirements: Node 24, pnpm 11, Docker.
@@ -33,7 +49,7 @@ CI runs the same checks on every push and pull request.
 
 ## MCP server
 
-`apps/web/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`. Claude Code picks it up from `.mcp.json`; other clients run `pnpm --silent --dir apps/web mcp`.
+`apps/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`. Claude Code picks it up from `.mcp.json`; other clients run `node apps/mcp/src/main.ts`.
 
 ## Process
 

@@ -1,0 +1,16 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import styles from "./code-editor.module.css";
+import type { CodeEditorProps } from "./MonacoEditor";
+
+const MonacoEditor = dynamic(() => import("./MonacoEditor"), { ssr: false, loading: () => <p>Loading the editor…</p> });
+
+/** The code editor: Monaco, loaded on first show, with the compiler's diagnostics as markers. */
+export function CodeEditor(props: CodeEditorProps) {
+  return (
+    <div className={styles.frame}>
+      <MonacoEditor {...props} />
+    </div>
+  );
+}

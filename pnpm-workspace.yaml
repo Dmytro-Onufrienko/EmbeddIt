@@ -1,9 +1,11 @@
 packages:
   - apps/*
+  - packages/*
 allowBuilds:
-  esbuild: false # its postinstall only checks the binary; tsx uses the platform package directly
-# needed by `pnpm deploy` in apps/api/Dockerfile
-injectWorkspacePackages: true
+  esbuild: false # comes with vite (vitest); its postinstall only checks the binary
+# Workspace packages are symlinked, so Node runs their TypeScript sources (type stripping skips node_modules).
+# apps/api/Dockerfile uses `pnpm deploy --legacy`, which does not need injected packages.
+injectWorkspacePackages: false
 minimumReleaseAgeExclude:
   - '@next/env@16.5.1'
   - '@next/swc-darwin-arm64@16.5.1'

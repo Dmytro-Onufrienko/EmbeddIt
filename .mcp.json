@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "embeddit": { "command": "pnpm", "args": ["--silent", "--dir", "apps/web", "mcp"] }
+    "embeddit": { "command": "node", "args": ["apps/mcp/src/main.ts"] }
   }
 }

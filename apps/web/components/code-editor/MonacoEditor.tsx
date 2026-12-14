@@ -20,13 +20,14 @@ export type CodeEditorProps = {
   /** The file name the compiler sees; its diagnostics become markers. */
   file: string;
   diagnostics: Diagnostic[];
+  readOnly?: boolean;
 };
 
-export default function MonacoEditor({ value, onChange, language, file, diagnostics }: CodeEditorProps) {
+export default function MonacoEditor({ value, onChange, language, file, diagnostics, readOnly = false }: CodeEditorProps) {
   const mounted = useRef<{ monaco: Monaco; editor: monacoTypes.editor.IStandaloneCodeEditor } | null>(null);
   useEffect(() => {
     if (mounted.current) showDiagnostics(mounted.current.monaco, mounted.current.editor, file, diagnostics);
-  }, [diagnostics, file]);
+  }, [diagnostics, file]); // runs after Editor has switched to the model of `file` (child effects run first)
   return (
     <Editor
       height="24rem"
@@ -39,7 +40,7 @@ export default function MonacoEditor({ value, onChange, language, file, diagnost
         showDiagnostics(monaco, editor, file, diagnostics);
       }}
       onChange={(v) => onChange(v ?? "")}
-      options={{ minimap: { enabled: false }, fontSize: 15, scrollBeyondLastLine: false, tabSize: 4, ariaLabel: "Code editor" }}
+      options={{ minimap: { enabled: false }, fontSize: 15, scrollBeyondLastLine: false, tabSize: 4, ariaLabel: "Code editor", readOnly }}
     />
   );
 }

@@ -1,0 +1,5 @@
+kind: function
+std: { default: c17, allowed: [c11, c17, c23] }
+difficulty: 1
+files: [stack.c]
+tags: [structs, stack]

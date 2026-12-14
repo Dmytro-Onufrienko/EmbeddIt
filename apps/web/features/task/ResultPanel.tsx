@@ -1,12 +1,13 @@
+"use client";
+
 import type { ComplexityResult, JudgeResult } from "@embeddit/judge";
 import { Markdown } from "../../components/Markdown";
+import { useMessages } from "../../lib/i18n/client";
 import styles from "./task.module.css";
 import { TestResultItem } from "./TestResultItem";
-import { VERDICTS } from "./verdicts";
-
-const VERSUS = { "-1": "better than expected", "0": "as expected", "1": "worse than expected" } as const;
 
 function Complexity({ complexity }: { complexity: ComplexityResult }) {
+  const m = useMessages().task;
   return (
     <p data-testid="complexity">
       {(["time", "memory"] as const).map((axis) => {
@@ -14,8 +15,8 @@ function Complexity({ complexity }: { complexity: ComplexityResult }) {
         const versus = complexity.vsIdeal[axis];
         return (
           <span key={axis} className={styles.line}>
-            {axis === "time" ? "Time" : "Memory"}: {measured.class ?? `between ${measured.nearest.join(" and ")}`}
-            {versus !== null && `, ${VERSUS[versus]}`}
+            {m[axis]}: {measured.class ?? m.between(...measured.nearest)}
+            {versus !== null && `, ${m.versus[versus]}`}
           </span>
         );
       })}
@@ -25,10 +26,11 @@ function Complexity({ complexity }: { complexity: ComplexityResult }) {
 
 /** The judge's answer: verdict, compiler log or per-test results, complexity, and the solution note after an accepted submit. */
 export function ResultPanel({ result, submitted, solutionNoteHtml }: { result: JudgeResult; submitted: boolean; solutionNoteHtml: string }) {
+  const m = useMessages();
   return (
-    <section aria-label="Result" className={styles.result}>
+    <section aria-label={m.task.result} className={styles.result}>
       <h2 data-testid="verdict" className={result.verdict === "AC" ? styles.accepted : styles.rejected}>
-        {VERDICTS[result.verdict]}
+        {m.verdicts[result.verdict]}
       </h2>
       {result.verdict === "CE" ? (
         <pre tabIndex={0}>{result.compile.log}</pre>
@@ -39,17 +41,13 @@ export function ResultPanel({ result, submitted, solutionNoteHtml }: { result: J
               <TestResultItem key={t.index} test={t} />
             ))}
           </ul>
-          {result.failedSize && (
-            <p>
-              On a generated input of size {result.failedSize.n}: {VERDICTS[result.failedSize.verdict]}
-            </p>
-          )}
+          {result.failedSize && <p>{m.task.generated(result.failedSize.n, m.verdicts[result.failedSize.verdict])}</p>}
           {result.complexity && <Complexity complexity={result.complexity} />}
         </>
       )}
       {submitted && result.verdict === "AC" && (
-        <section aria-label="Solution note">
-          <h3>Solution note</h3>
+        <section aria-label={m.task.solutionNote}>
+          <h3>{m.task.solutionNote}</h3>
           <Markdown html={solutionNoteHtml} />
         </section>
       )}

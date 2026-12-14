@@ -34,7 +34,6 @@ export default function MonacoEditor({ value, onChange, language, file, diagnost
       language={language}
       value={value}
       theme="vs-dark"
-      loading={<p>Loading the editor…</p>}
       onMount={(editor, monaco) => {
         mounted.current = { monaco, editor };
         showDiagnostics(monaco, editor, file, diagnostics);

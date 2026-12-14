@@ -1,31 +1,34 @@
+"use client";
+
 import type { TestResult } from "@embeddit/judge";
 import { describeFault, endedBadly } from "../../lib/describe-fault";
+import { useMessages } from "../../lib/i18n/client";
 import styles from "./task.module.css";
-import { VERDICTS } from "./verdicts";
 
 /** One test: its verdict, and for a failed visible test the input, expected and actual output. */
 export function TestResultItem({ test }: { test: TestResult }) {
+  const m = useMessages();
   const failed = test.verdict !== "AC";
   return (
     <li data-testid="test" className={failed ? styles.failed : styles.passed}>
-      Test {test.index + 1}
-      {test.hidden && " (hidden)"}: {VERDICTS[test.verdict]}
-      {failed && test.hidden && endedBadly(test) ? ` — ${describeFault(test)}` : ""}
+      {m.task.test(test.index + 1)}
+      {test.hidden && m.task.hidden}: {m.verdicts[test.verdict]}
+      {failed && test.hidden && endedBadly(test) ? ` — ${describeFault(test, m.fault)}` : ""}
       {failed && !test.hidden && (
         <dl className={styles.io}>
-          <dt>Input</dt>
+          <dt>{m.task.input}</dt>
           <dd>
             <pre>{test.input}</pre>
           </dd>
-          <dt>Expected</dt>
+          <dt>{m.task.expected}</dt>
           <dd>
             <pre>{test.expected}</pre>
           </dd>
-          <dt>Your output</dt>
+          <dt>{m.task.yourOutput}</dt>
           <dd>
             <pre>{test.run.stdout}</pre>
           </dd>
-          {endedBadly(test.run) && <dd>{describeFault(test.run)}</dd>}
+          {endedBadly(test.run) && <dd>{describeFault(test.run, m.fault)}</dd>}
         </dl>
       )}
     </li>

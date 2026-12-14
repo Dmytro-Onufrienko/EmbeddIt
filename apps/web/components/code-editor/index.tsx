@@ -1,10 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useMessages } from "../../lib/i18n/client";
 import styles from "./code-editor.module.css";
 import type { CodeEditorProps } from "./MonacoEditor";
 
-const MonacoEditor = dynamic(() => import("./MonacoEditor"), { ssr: false, loading: () => <p>Loading the editor…</p> });
+function Loading() {
+  return <p>{useMessages().editor.loading}</p>;
+}
+
+const MonacoEditor = dynamic(() => import("./MonacoEditor"), { ssr: false, loading: Loading });
 
 /** The code editor: Monaco, loaded on first show, with the compiler's diagnostics as markers. */
 export function CodeEditor(props: CodeEditorProps) {

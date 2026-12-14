@@ -4,7 +4,7 @@ import { typeCode } from "./helpers";
 test("the editor loads and a C program compiles and runs", async ({ page }) => {
   const missing: string[] = [];
   page.on("response", (r) => r.status() >= 400 && missing.push(`${r.status()} ${r.url()}`));
-  await page.goto("/playground");
+  await page.goto("/en/playground");
 
   await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 60_000 });
   await typeCode(page, '#include <stdio.h>\nint main(void) { int n; scanf("%d", &n); printf("%d\\n", n * 2); return 0; }\n');
@@ -17,7 +17,7 @@ test("the editor loads and a C program compiles and runs", async ({ page }) => {
 });
 
 test("compile errors show up as editor markers", async ({ page }) => {
-  await page.goto("/playground");
+  await page.goto("/en/playground");
   await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 60_000 });
   await typeCode(page, "int main(void) { return x; }\n");
   await page.getByRole("button", { name: "Run" }).click();

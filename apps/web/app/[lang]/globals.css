@@ -112,3 +112,9 @@ details {
 summary {
   cursor: pointer;
 }
+
+.language-switcher {
+  margin-left: auto;
+  display: flex;
+  gap: 0.75rem;
+}

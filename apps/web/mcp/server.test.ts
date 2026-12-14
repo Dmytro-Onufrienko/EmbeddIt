@@ -1,0 +1,70 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
+const SAMPLE = "c/01-basics/01-arrays/01-array-sum";
+const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n";
+const TIMEOUT = 300_000;
+
+// The real entry over stdio, as an MCP client starts it: also catches anything written to stdout besides the protocol.
+const client = new Client({ name: "test", version: "0" });
+
+async function call(name: string, args: Record<string, unknown> = {}) {
+  const result = (await client.callTool({ name, arguments: args })) as { content: { text: string }[]; isError?: boolean };
+  const text = result.content[0]!.text;
+  return { text, isError: result.isError ?? false, data: result.isError ? undefined : JSON.parse(text) };
+}
+
+beforeAll(async () => {
+  // Node directly, not `pnpm exec`: in CI pnpm prints its dependency check to stdout, which breaks the protocol.
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: ["--import", "tsx", join(import.meta.dirname, "main.ts")], cwd: join(import.meta.dirname, "..") }));
+}, TIMEOUT);
+afterAll(() => client.close());
+
+describe("MCP server", () => {
+  test("lists the five tools", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(["get_task", "judge_solution", "list_tasks", "run_code", "verify_task"]);
+  });
+
+  test("list_tasks has the sample task", async () => {
+    expect((await call("list_tasks")).data).toContainEqual(expect.objectContaining({ slug: SAMPLE, title: "Sum of an array" }));
+  });
+
+  test("get_task shows what a learner sees, without hidden tests", async () => {
+    const { data, text } = await call("get_task", { slug: SAMPLE, locale: "uk" });
+    expect(data).toMatchObject({ title: "Сума масиву", files: [{ path: "solution.c" }], visibleTests: [{ name: "01" }, { name: "02" }] });
+    expect(text).not.toContain("4000000000");
+  });
+
+  test(
+    "run_code compiles and runs",
+    async () => {
+      const ok = await call("run_code", { code: '#include <stdio.h>\nint main(void) { int n; scanf("%d", &n); printf("%d\\n", n * 2); }\n', stdin: "21" });
+      expect(ok.data).toMatchObject({ compiled: true, stdout: "42\n", exitCode: 0, fault: null });
+      const ce = await call("run_code", { code: "int main(void) { return x; }\n" });
+      expect(ce.data).toMatchObject({ compiled: false, diagnostics: [expect.objectContaining({ severity: "error", line: 1 })] });
+    },
+    TIMEOUT,
+  );
+
+  test(
+    "judge_solution accepts the reference with its complexity and hides hidden tests",
+    async () => {
+      expect((await call("judge_solution", { slug: SAMPLE, code: SOLUTION })).data).toMatchObject({ verdict: "AC", complexity: { time: { class: "O(n)" } } });
+      const wrong = await call("judge_solution", { slug: SAMPLE, code: SOLUTION.replace("long long s =", "int s =") });
+      expect(wrong.data).toMatchObject({ verdict: "RE", tests: [{ verdict: "AC" }, { verdict: "AC" }, { hidden: true, verdict: "RE" }] });
+      expect(wrong.data.tests[2]).not.toHaveProperty("input");
+    },
+    TIMEOUT,
+  );
+
+  test("verify_task passes the sample", async () => expect((await call("verify_task", { slug: SAMPLE })).data).toEqual({ ok: true, problems: [] }), TIMEOUT);
+
+  test("a slug cannot leave the content folder", async () => {
+    const result = await call("get_task", { slug: "../../../../etc" });
+    expect(result).toMatchObject({ isError: true });
+    expect(result.text).toContain("not a task slug");
+  });
+});

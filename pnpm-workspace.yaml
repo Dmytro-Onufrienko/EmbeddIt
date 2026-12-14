@@ -1,5 +1,7 @@
 packages:
   - apps/*
+allowBuilds:
+  esbuild: false # its postinstall only checks the binary; tsx uses the platform package directly
 # needed by `pnpm deploy` in apps/api/Dockerfile
 injectWorkspacePackages: true
 minimumReleaseAgeExclude:

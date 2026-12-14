@@ -35,6 +35,7 @@ cp .env.example .env
 pnpm install
 pnpm db:up        # PostgreSQL in Docker
 pnpm dev          # web: http://localhost:3000, api: http://localhost:3001/health
+                  # Run works in the browser alone; Submit is judged by the API (ADR-007)
 ```
 
 The whole backend in Docker: `docker compose up --build`.

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComplexityResult, JudgeResult } from "@embeddit/judge";
+import type { ComplexityResult, PublicJudgeResult } from "@embeddit/judge";
 import { Markdown } from "../../components/Markdown";
 import { useMessages } from "../../lib/i18n/client";
 import styles from "./task.module.css";
@@ -25,7 +25,7 @@ function Complexity({ complexity }: { complexity: ComplexityResult }) {
 }
 
 /** The judge's answer: verdict, compiler log or per-test results, complexity, and the solution note after an accepted submit. */
-export function ResultPanel({ result, submitted, solutionNoteHtml }: { result: JudgeResult; submitted: boolean; solutionNoteHtml: string }) {
+export function ResultPanel({ result, submitted, solutionNoteHtml }: { result: PublicJudgeResult; submitted: boolean; solutionNoteHtml: string }) {
   const m = useMessages();
   return (
     <section aria-label={m.task.result} className={styles.result}>

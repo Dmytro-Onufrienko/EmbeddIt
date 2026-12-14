@@ -41,3 +41,10 @@ test("a correct solution is accepted with its complexity", async ({ page }) => {
   await expect(page.getByTestId("complexity")).toContainText("Time: O(n), as expected");
   await expect(page.getByRole("region", { name: "Solution note" })).toBeVisible();
 });
+
+test("the page data holds no hidden tests: Submit is judged on the server", async ({ request }) => {
+  const html = await (await request.get(TASK)).text();
+  expect(html).toContain("1 2 3"); // a visible test is there, for Run
+  expect(html).not.toContain("2000000000 2000000000"); // the hidden test's input
+  expect(html).not.toContain("4000000000"); // and its expected output
+});

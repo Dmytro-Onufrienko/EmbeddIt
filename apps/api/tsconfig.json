@@ -10,7 +10,18 @@
     "skipLibCheck": true,
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "lib": [
+      "ES2024",
+      "DOM",
+      "WebWorker"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

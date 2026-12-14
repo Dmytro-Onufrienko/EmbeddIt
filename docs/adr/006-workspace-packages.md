@@ -25,7 +25,7 @@ Imports were mixed: `.ts` extensions in the runtime, none in the judge and the c
 
 - The API can import the judge and the content code for #9 without copying it.
 - Each package is tested on its own; CI runs them all through `pnpm -r`.
-- The API compiles to `dist/` with `tsc`. When it imports these packages, it will need to bundle them or the packages will need a build step; decide in #9.
+- The API compiles to `dist/` with `tsc` and `rewriteRelativeImportExtensions`, and imports the packages' sources at run time (ADR-007).
 - Content is found by walking up from the working directory to `content/courses`, so any app in the repo can read it.
 
 ## Alternatives considered

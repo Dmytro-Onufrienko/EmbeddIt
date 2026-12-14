@@ -5,23 +5,14 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { judgeTask, LOCALES, loadTask, taskDir, taskSlugs, TaskError, verifyTask } from "@embeddit/content";
-import { judge, type JudgeResult } from "@embeddit/judge";
-import { checkLanguage, DEFAULT_LIMITS, LANGUAGES, type RunResult, type Runtime } from "@embeddit/runtime";
+import { judge, publicResult } from "@embeddit/judge";
+import { checkLanguage, DEFAULT_LIMITS, LANGUAGES, type Runtime } from "@embeddit/runtime";
 
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 const failure = (message: string) => ({ content: [{ type: "text" as const, text: message }], isError: true });
 
 const slug = z.string().describe("Task slug <course>/<level>/<module>/<task>, as list_tasks gives it");
 const load = (s: string) => loadTask(taskDir(s.split("/")));
-
-const runOutput = ({ stdout, stderr, exitCode, fault, metrics }: RunResult) => ({ stdout, stderr, exitCode, fault, metrics });
-
-/** The judge's result without the compiled binary; hidden tests stay as hidden as on the site. */
-function report(result: JudgeResult) {
-  if (result.verdict === "CE") return { verdict: "CE", diagnostics: result.compile.diagnostics, log: result.compile.log };
-  const { compile, tests, ...rest } = result;
-  return { ...rest, warnings: compile.diagnostics, tests: tests.map((t) => (t.hidden ? t : { ...t, run: runOutput(t.run) })) };
-}
 
 export function createServer(runtime: Runtime): McpServer {
   const server = new McpServer({ name: "embeddit", version: "0.1.0" });
@@ -84,7 +75,7 @@ export function createServer(runtime: Runtime): McpServer {
       if (problem) return failure(problem);
       const compiled = await runtime.compile(request);
       if (!compiled.ok) return json({ compiled: false, diagnostics: compiled.diagnostics, log: compiled.log });
-      return json({ compiled: true, warnings: compiled.diagnostics, ...runOutput(await runtime.run(compiled.artifact, { stdin, limits: DEFAULT_LIMITS })) });
+      return json({ compiled: true, warnings: compiled.diagnostics, ...(await runtime.run(compiled.artifact, { stdin, limits: DEFAULT_LIMITS })) });
     },
   );
 
@@ -106,7 +97,7 @@ export function createServer(runtime: Runtime): McpServer {
       const unknown = Object.keys(user).filter((path) => !t.files.includes(path));
       if (unknown.length > 0) return failure(`not editable in this task: ${unknown.join(", ")}; editable: ${t.files.join(", ")}`);
       const sources = Object.entries(user).map(([path, content]) => ({ path, content }));
-      return json(report(await judge(runtime, judgeTask(t, runtime), sources, mode)));
+      return json(publicResult(await judge(runtime, judgeTask(t, runtime), sources, mode)));
     },
   );
 

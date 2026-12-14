@@ -7,7 +7,7 @@ import type { PageTask } from "../../../content/page-task";
 import { LANGUAGES } from "../../../runtime/languages";
 import { pageRuntime } from "../../../runtime/page-runtime";
 import type { Diagnostic } from "../../../runtime/types";
-import { describeFault } from "../../describe-fault";
+import { describeFault, endedBadly } from "../../describe-fault";
 
 const CodeEditor = dynamic(() => import("../../../editor/CodeEditor"), { ssr: false, loading: () => <p>Loading the editor…</p> });
 
@@ -37,7 +37,7 @@ function TestRow({ test }: { test: TestResult }) {
     <li data-testid="test">
       Test {test.index + 1}
       {test.hidden && " (hidden)"}: {VERDICTS[test.verdict]}
-      {failed && test.hidden && (test.fault || test.exitCode) ? ` — ${describeFault(test)}` : ""}
+      {failed && test.hidden && endedBadly(test) ? ` — ${describeFault(test)}` : ""}
       {failed && !test.hidden && (
         <dl>
           <dt>Input</dt>
@@ -52,7 +52,7 @@ function TestRow({ test }: { test: TestResult }) {
           <dd>
             <pre>{test.run.stdout}</pre>
           </dd>
-          {(test.run.fault || test.run.exitCode) && <dd>{describeFault(test.run)}</dd>}
+          {endedBadly(test.run) && <dd>{describeFault(test.run)}</dd>}
         </dl>
       )}
     </li>

@@ -17,6 +17,8 @@ test("the starter fails Run on a visible test", async ({ page }) => {
 
   await expect(page.getByTestId("verdict")).toHaveText("Wrong answer", { timeout: 120_000 });
   await expect(page.getByTestId("test").first()).toContainText("Test 1: Wrong answer");
+  // A clean exit adds nothing after the output (a stray "0" was rendered here once).
+  await expect(page.getByTestId("test").first().locator("dl")).toHaveText(/Your output\s*0\s*$/);
 });
 
 test("an int total overflows on a hidden test", async ({ page }) => {

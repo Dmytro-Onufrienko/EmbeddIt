@@ -8,3 +8,6 @@ export function describeFault(result: Pick<RunResult, "exitCode" | "fault">): st
   if (fault.type === "crash") return `Crash: ${fault.message}`;
   return `Stopped: ${fault.type}`;
 }
+
+/** A fault or a non-zero exit code: worth describing next to the output. */
+export const endedBadly = (result: Pick<RunResult, "exitCode" | "fault">) => result.fault !== null || result.exitCode !== 0;

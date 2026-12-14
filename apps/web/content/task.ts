@@ -181,7 +181,7 @@ export async function loadTask(dir: string): Promise<Task> {
 
   const editable = [...config.files].sort();
   for (const folder of ["starter", "reference"]) {
-    const found = filesIn(join(dir, folder)).sort();
+    const found = filesIn(join(/* turbopackIgnore: true */ dir, folder)).sort(); // content is read at build time only
     if (found.join("\n") !== editable.join("\n")) fail(`${folder}/ must hold exactly the editable files (${editable.join(", ")}), found: ${found.join(", ") || "nothing"}`);
   }
   const wrong = filesIn(join(dir, "wrong"));
@@ -224,7 +224,7 @@ export async function loadTask(dir: string): Promise<Task> {
   const files = (folder: string, names: string[]) => names.map((path) => ({ path, content: read(`${folder}/${path}`) }));
   // Task scripts are trusted content code, run by Node at build time.
   // ponytail: imported straight from disk; the browser will need them bundled when tasks are judged on the page.
-  const script = async <T>(name: string): Promise<T> => ((await import(pathToFileURL(join(dir, name)).href)) as { default: T }).default;
+  const script = async <T>(name: string): Promise<T> => ((await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ pathToFileURL(join(dir, name)).href)) as { default: T }).default;
   return {
     ...config,
     statement,

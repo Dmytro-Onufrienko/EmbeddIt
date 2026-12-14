@@ -1,31 +1,15 @@
-import { commands } from "@yowasp/clang";
-import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import type { Runtime, WasmMetrics } from "../runtime/types";
-import { compileWasm, type Toolchain } from "../runtime/wasm/compile";
-import { runWasm } from "../runtime/wasm/run";
+import { COURSES, taskDir, taskSlugs } from "./catalog";
+import { nodeRuntime as wasm } from "./node-runtime";
 import { loadTask, TaskError } from "./task";
 import { verifyTask } from "./verify";
 
 const TIMEOUT = 600_000;
-const COURSES = join(import.meta.dirname, "..", "..", "..", "content", "courses");
 const SAMPLE = join(COURSES, "c", "01-basics", "01-arrays", "tasks", "01-array-sum");
-
-const wasm: Runtime<WasmMetrics> = {
-  kind: "wasm",
-  load: async () => {},
-  compile: (request) => compileWasm(commands as unknown as Toolchain, request),
-  run: (artifact, request) => runWasm(artifact.data, request),
-  dispose: () => {},
-};
-
-/** Every task folder: courses/<course>/<level>/<module>/tasks/<task>. */
-function taskDirs(): string[] {
-  const sub = (dir: string) => readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(dir, e.name));
-  return sub(COURSES).flatMap(sub).flatMap(sub).flatMap((m) => sub(m).filter((d) => d.endsWith("/tasks")).flatMap(sub));
-}
+const taskDirs = () => taskSlugs().map(taskDir);
 
 describe("content", () => {
   test("has tasks", () => expect(taskDirs()).toContain(SAMPLE));

@@ -10,3 +10,4 @@ Format: Context → Decision → Consequences → Alternatives considered.
 | [002](002-course-model-and-language-plugins.md) | Course model and language plugins | Accepted |
 | [003](003-data-and-accounts.md) | Data access and accounts | Proposed |
 | [004](004-c-cpp-in-the-browser.md) | C and C++ in the browser | Proposed |
+| [005](005-mcp-server.md) | MCP server for content and the judge | Proposed |

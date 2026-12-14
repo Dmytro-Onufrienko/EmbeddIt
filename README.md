@@ -31,6 +31,10 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 
 CI runs the same checks on every push and pull request.
 
+## MCP server
+
+`apps/web/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`. Claude Code picks it up from `.mcp.json`; other clients run `pnpm --silent --dir apps/web mcp`.
+
 ## Process
 
 Every change goes through an issue (clarifying questions and acceptance criteria) and a PR that passes the [self-check](docs/self-check.md). Progress is in [DEVLOG.md](DEVLOG.md), architecture decisions in [docs/adr](docs/adr/README.md).

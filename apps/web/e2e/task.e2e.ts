@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { typeCode } from "./editor";
+import { typeCode } from "./helpers";
 
 const TASK = "/tasks/c/01-basics/01-arrays/01-array-sum";
 const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n";
@@ -17,6 +17,8 @@ test("the starter fails Run on a visible test", async ({ page }) => {
 
   await expect(page.getByTestId("verdict")).toHaveText("Wrong answer", { timeout: 120_000 });
   await expect(page.getByTestId("test").first()).toContainText("Test 1: Wrong answer");
+  // A clean exit adds nothing after the output (a stray "0" was rendered here once).
+  await expect(page.getByTestId("test").first().locator("dl")).toHaveText(/Your output\s*0\s*$/);
 });
 
 test("an int total overflows on a hidden test", async ({ page }) => {

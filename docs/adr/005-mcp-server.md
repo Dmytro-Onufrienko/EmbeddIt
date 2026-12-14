@@ -11,13 +11,13 @@ Authors write tasks with an AI agent more and more. The agent needs to run code 
 
 ## Decision
 
-An MCP server in `apps/web/mcp`, over stdio, with the official `@modelcontextprotocol/sdk`.
+An MCP server in `apps/mcp`, over stdio, with the official `@modelcontextprotocol/sdk`.
 
 - **Tools:** `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`.
 - **Same code as the site:** the tools call `loadTask`, `judge` and `verifyTask` with the Node wasm runtime (ADR-004), so a verdict matches the site's.
 - **Same secrecy as the site:** `get_task` returns what a learner sees. Hidden tests report only their verdict. Solutions are never returned.
 - **Scope:** tasks are addressed by slug only, so a call cannot read files outside `content/courses`.
-- **Running:** `tsx` (dev dependency), because the shared modules use extensionless imports. `.mcp.json` at the repo root registers it for Claude Code.
+- **Running:** plain `node apps/mcp/src/main.ts` (TypeScript sources run with type stripping, ADR-006). `.mcp.json` at the repo root registers it for Claude Code.
 - **stdout** carries the protocol, so everything logged goes to stderr.
 
 ## Consequences
@@ -30,5 +30,5 @@ An MCP server in `apps/web/mcp`, over stdio, with the official `@modelcontextpro
 ## Alternatives considered
 
 - **A CLI** (`pnpm verify <task>`): enough for authors, but an agent parses text output and gets no tool schema. The MCP server covers both.
-- **A separate `apps/mcp` package:** cleaner boundary, but it imports everything from `apps/web` anyway. Move it out when the API needs it.
+- **Inside `apps/web`:** the first version lived there; it moved to `apps/mcp` with the package split (ADR-006).
 - **HTTP transport now:** needs auth and rate limits; nothing uses it yet.

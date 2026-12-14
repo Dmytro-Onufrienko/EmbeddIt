@@ -1,0 +1,122 @@
+/**
+ * MCP server over the content and the judge (ADR-005): an agent can browse tasks, run code, judge a solution
+ * the way the site does, and check a task it is writing.
+ */
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { judgeTask, LOCALES, loadTask, taskDir, taskSlugs, TaskError, verifyTask } from "@embeddit/content";
+import { judge, type JudgeResult } from "@embeddit/judge";
+import { checkLanguage, DEFAULT_LIMITS, LANGUAGES, type RunResult, type Runtime } from "@embeddit/runtime";
+
+const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
+const failure = (message: string) => ({ content: [{ type: "text" as const, text: message }], isError: true });
+
+const slug = z.string().describe("Task slug <course>/<level>/<module>/<task>, as list_tasks gives it");
+const load = (s: string) => loadTask(taskDir(s.split("/")));
+
+const runOutput = ({ stdout, stderr, exitCode, fault, metrics }: RunResult) => ({ stdout, stderr, exitCode, fault, metrics });
+
+/** The judge's result without the compiled binary; hidden tests stay as hidden as on the site. */
+function report(result: JudgeResult) {
+  if (result.verdict === "CE") return { verdict: "CE", diagnostics: result.compile.diagnostics, log: result.compile.log };
+  const { compile, tests, ...rest } = result;
+  return { ...rest, warnings: compile.diagnostics, tests: tests.map((t) => (t.hidden ? t : { ...t, run: runOutput(t.run) })) };
+}
+
+export function createServer(runtime: Runtime): McpServer {
+  const server = new McpServer({ name: "embeddit", version: "0.1.0" });
+
+  server.registerTool("list_tasks", { description: "Every task in the course content, with its title, kind, language and difficulty. Broken tasks are listed with their problems." }, async () =>
+    json(
+      await Promise.all(
+        taskSlugs().map(async (s) => {
+          const id = s.join("/");
+          try {
+            const t = await loadTask(taskDir(s));
+            return { slug: id, title: t.statement.en.title, kind: t.kind, language: t.language, difficulty: t.difficulty, tags: t.tags };
+          } catch (error) {
+            return { slug: id, problems: error instanceof TaskError ? error.problems : [String(error)] };
+          }
+        }),
+      ),
+    ),
+  );
+
+  server.registerTool(
+    "get_task",
+    {
+      description: "What a learner sees: statement, hints, starter files, visible tests and limits. Hidden tests and solutions are not included.",
+      inputSchema: { slug, locale: z.enum(LOCALES).default("en") },
+    },
+    async ({ slug, locale }) => {
+      const t = await load(slug);
+      return json({
+        title: t.statement[locale].title,
+        statement: t.statement[locale].content,
+        hints: t.hints[locale],
+        kind: t.kind,
+        language: t.language,
+        std: t.std,
+        files: t.starter,
+        provided: t.provided,
+        visibleTests: t.tests.filter((x) => !x.hidden).map(({ name, input, expected }) => ({ name, input, expected })),
+        limits: t.limits,
+        complexity: t.complexity && { time: t.complexity.time, memory: t.complexity.memory },
+      });
+    },
+  );
+
+  server.registerTool(
+    "run_code",
+    {
+      description: "Compile and run a single-file program on stdin, as the playground does. Returns diagnostics, or the output and how the run ended.",
+      inputSchema: {
+        language: z.enum(LANGUAGES.map((l) => l.id) as [string, ...string[]]).default("c"),
+        std: z.string().optional().describe("e.g. c17, c++20; the language's default when omitted"),
+        code: z.string(),
+        stdin: z.string().default(""),
+      },
+    },
+    async ({ language: id, std, code, stdin }) => {
+      const language = LANGUAGES.find((l) => l.id === id)!;
+      const request = { files: [{ path: `main${language.fileExtensions[0]}`, content: code }], language: id, std: std ?? language.defaultStandard, optimization: "O1" as const };
+      const problem = checkLanguage(request);
+      if (problem) return failure(problem);
+      const compiled = await runtime.compile(request);
+      if (!compiled.ok) return json({ compiled: false, diagnostics: compiled.diagnostics, log: compiled.log });
+      return json({ compiled: true, warnings: compiled.diagnostics, ...runOutput(await runtime.run(compiled.artifact, { stdin, limits: DEFAULT_LIMITS })) });
+    },
+  );
+
+  server.registerTool(
+    "judge_solution",
+    {
+      description: "Judge a solution as the site does. run: visible tests only. submit: every test, then complexity on generated inputs. Hidden tests report only their verdict.",
+      inputSchema: { slug, code: z.string().describe("The editable file's content"), mode: z.enum(["run", "submit"]).default("submit") },
+    },
+    async ({ slug, code, mode }) => {
+      const t = await load(slug);
+      if (t.files.length !== 1) return failure("this task has several editable files; not supported yet");
+      return json(report(await judge(runtime, judgeTask(t, runtime), [{ path: t.files[0]!, content: code }], mode)));
+    },
+  );
+
+  server.registerTool(
+    "verify_task",
+    {
+      description: "Check a task folder for authors: the format, then that the reference is accepted with the declared complexity and every wrong solution is rejected.",
+      inputSchema: { slug },
+    },
+    async ({ slug }) => {
+      try {
+        const problems = await verifyTask(await load(slug), runtime);
+        return json({ ok: problems.length === 0, problems });
+      } catch (error) {
+        if (error instanceof TaskError) return json({ ok: false, problems: error.problems });
+        throw error;
+      }
+    },
+  );
+
+  return server;
+}

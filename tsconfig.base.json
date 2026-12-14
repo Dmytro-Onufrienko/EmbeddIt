@@ -1,0 +1,17 @@
+{
+  // DOM and WebWorker: the runtime package runs in the browser too, and its sources are type-checked by every consumer.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "WebWorker"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"]
+  }
+}

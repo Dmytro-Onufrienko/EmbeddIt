@@ -9,22 +9,20 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "mcp": "tsx mcp/main.ts"
+    "e2e": "playwright test"
   },
   "dependencies": {
-    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "@embeddit/content": "workspace:*",
+    "@embeddit/judge": "workspace:*",
+    "@embeddit/runtime": "workspace:*",
     "@monaco-editor/react": "4.7.0",
     "marked": "18.4.1",
     "monaco-editor": "0.57.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "yaml": "2.9.1",
-    "zod": "4.6.7"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
     "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
@@ -32,7 +30,6 @@
     "@yowasp/clang": "22.0.0-git20542-10",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
-    "tsx": "4.23.16",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }

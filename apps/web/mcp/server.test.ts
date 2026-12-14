@@ -17,7 +17,8 @@ async function call(name: string, args: Record<string, unknown> = {}) {
 }
 
 beforeAll(async () => {
-  await client.connect(new StdioClientTransport({ command: "pnpm", args: ["exec", "tsx", join(import.meta.dirname, "main.ts")], stderr: "ignore" }));
+  // Node directly, not `pnpm exec`: in CI pnpm prints its dependency check to stdout, which breaks the protocol.
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: ["--import", "tsx", join(import.meta.dirname, "main.ts")], cwd: join(import.meta.dirname, "..") }));
 }, TIMEOUT);
 afterAll(() => client.close());
 

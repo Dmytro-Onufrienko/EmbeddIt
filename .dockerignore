@@ -3,5 +3,5 @@
 **/.next
 **/test-results
 **/playwright-report
-apps/web/public/rt
+client/public/rt
 .git

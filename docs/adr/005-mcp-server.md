@@ -11,7 +11,7 @@ Authors write tasks with an AI agent more and more. The agent needs to run code 
 
 ## Decision
 
-An MCP server in `apps/mcp`, over stdio, with the official `@modelcontextprotocol/sdk`.
+An MCP server (now `server/src/mcp`, ADR-008), over stdio, with the official `@modelcontextprotocol/sdk`.
 
 - **Tools:** `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`.
 - **Resources:** `embeddit://task-format` and each task's statement (`embeddit://tasks/<slug>/statement.<locale>.md`), for a client to attach as context.
@@ -19,7 +19,7 @@ An MCP server in `apps/mcp`, over stdio, with the official `@modelcontextprotoco
 - **Same code as the site:** the tools call `loadTask`, `judge` and `verifyTask` with the Node wasm runtime (ADR-004), so a verdict matches the site's.
 - **Same secrecy as the site:** `get_task` returns what a learner sees. Hidden tests report only their verdict. Solutions are never returned.
 - **Scope:** tasks are addressed by slug only, so a call cannot read files outside `content/courses`.
-- **Running:** plain `node apps/mcp/src/main.ts` (TypeScript sources run with type stripping, ADR-006). `.mcp.json` at the repo root registers it for Claude Code.
+- **Running:** plain `node server/src/mcp/main.ts` (TypeScript sources run with type stripping, ADR-006). `.mcp.json` at the repo root registers it for Claude Code.
 - **stdout** carries the protocol, so everything logged goes to stderr.
 
 ## Consequences

@@ -13,3 +13,4 @@ Format: Context → Decision → Consequences → Alternatives considered.
 | [005](005-mcp-server.md) | MCP server for content and the judge | Proposed |
 | [006](006-workspace-packages.md) | Domain code in workspace packages | Proposed |
 | [007](007-server-side-judging.md) | Server-side judging | Proposed |
+| [008](008-client-and-server.md) | Client and server | Proposed |

@@ -1,6 +1,7 @@
 # ADR-006: Domain code in workspace packages
 
 - Status: Proposed
+- Amended by [ADR-008](008-client-and-server.md): the content code moved into `server/`; `apps/web` is now `client/`, `apps/api` and `apps/mcp` are `server/`.
 - Date: 2026-12-14
 
 ## Context

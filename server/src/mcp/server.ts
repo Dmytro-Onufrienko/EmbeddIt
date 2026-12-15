@@ -1,13 +1,14 @@
 /**
- * MCP server over the content and the judge (ADR-005): an agent can browse tasks, run code, judge a solution
- * the way the site does, and check a task it is writing.
+ * MCP server over the content and the judge (ADR-005): an agent can browse lessons and tasks, run code, judge a
+ * solution the way the site does, and check a lesson or a task it is writing.
  *
  * - tools: actions the model calls (run, judge, verify);
- * - resources: read-only text the client can attach as context (task statements, the task format);
- * - prompts: ready-made instructions the user picks (write a task).
+ * - resources: read-only text the client can attach as context (lessons, task statements, the formats);
+ * - prompts: ready-made instructions the user picks (write a lesson, write a task).
  */
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { LESSON_FORMAT, loadLesson, moduleDir, modules, verifyLesson } from "../courses/course.ts";
 import { taskDir, taskSlugs } from "../tasks/catalog.ts";
 import { LOCALES, loadTask, TASK_FORMAT, TaskError } from "../tasks/task.ts";
 import { judgeTask, verifyTask } from "../tasks/verify.ts";
@@ -126,6 +127,69 @@ export function createServer(runtime: Runtime): McpServer {
     },
   );
 
+  server.registerTool(
+    "list_lessons",
+    { description: "Every module of the course content with its lesson title (null when it has none). Broken lessons are listed with their problem." },
+    async () =>
+      json(
+        modules().map((m) => {
+          const slug = `${m.course}/${m.level}/${m.module}`;
+          try {
+            return { slug, lesson: loadLesson(m.dir)?.title.en ?? null };
+          } catch (error) {
+            return { slug, problem: error instanceof Error ? error.message : String(error) };
+          }
+        }),
+      ),
+  );
+
+  server.registerTool(
+    "verify_lesson",
+    {
+      description: "Check a module's lesson for authors: the format of the lesson and its quiz, then every ```c run example compiled, run and compared with its ```output block, in every locale.",
+      inputSchema: { module: z.string().describe("Module slug <course>/<level>/<module>, as list_lessons gives it") },
+    },
+    async ({ module }) => {
+      let dir: string;
+      try {
+        dir = moduleDir(module.split("/"));
+      } catch (error) {
+        return failure(error instanceof Error ? error.message : String(error));
+      }
+      const problems = await verifyLesson(dir, runtime);
+      return json({ ok: problems.length === 0, problems });
+    },
+  );
+
+  server.registerResource(
+    "lesson-format",
+    "embeddit://lesson-format",
+    { title: "Lesson format", description: "Courses, levels and modules, a lesson's Markdown and its quiz.", mimeType: "text/plain" },
+    (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/plain", text: LESSON_FORMAT }] }),
+  );
+
+  server.registerResource(
+    "lesson",
+    new ResourceTemplate("embeddit://lessons/{course}/{level}/{module}/lesson.{locale}.md", {
+      list: async () => ({
+        resources: modules().flatMap((m) => {
+          const lesson = loadLesson(m.dir);
+          return lesson
+            ? LOCALES.map((locale) => ({ uri: `embeddit://lessons/${m.course}/${m.level}/${m.module}/lesson.${locale}.md`, name: `${lesson.title[locale]} (${locale})`, mimeType: "text/markdown" }))
+            : [];
+        }),
+      }),
+    }),
+    { title: "Lesson", description: "A module's lesson in one locale, as Markdown.", mimeType: "text/markdown" },
+    async (uri, { course, level, module, locale }) => {
+      const lang = String(locale);
+      if (!isLocale(lang)) throw new Error(`locale must be one of: ${LOCALES.join(", ")}`);
+      const lesson = loadLesson(moduleDir([course, level, module].map(String)));
+      if (!lesson) throw new Error("this module has no lesson");
+      return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: `# ${lesson.title[lang]}\n\n${lesson.content[lang]}` }] };
+    },
+  );
+
   server.registerResource(
     "task-format",
     "embeddit://task-format",
@@ -155,6 +219,37 @@ export function createServer(runtime: Runtime): McpServer {
       const statement = (await loadTask(taskDir([course, level, module, task].map(String)))).statement[lang];
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: `# ${statement.title}\n\n${statement.content}` }] };
     },
+  );
+
+  server.registerPrompt(
+    "write_lesson",
+    {
+      title: "Write a lesson",
+      description: "Write a module's lesson and quiz, and check it with verify_lesson until it is sound.",
+      argsSchema: {
+        topic: z.string().describe("What the lesson teaches, e.g. pointers and addresses"),
+        module: z.string().describe("Where it goes: <course>/<level>/<module>, e.g. c/01-basics/03-pointers"),
+      },
+    },
+    ({ topic, module }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Write the lesson about: ${topic}.
+Put it in content/courses/${module}/ (create module.yaml if the module is new), following this format:
+
+${LESSON_FORMAT}
+Read an existing lesson first (list_lessons, then the embeddit://lessons/... resource) and match its structure and tone.
+Write it in English and Ukrainian, with the same examples in both. Every example is a small complete program
+with its exact output; show one thing that breaks and why. The quiz has 3-5 questions on what the lesson taught.
+Then call verify_lesson on the module and fix the lesson until it returns ok.
+Finish with one or two tasks for the module (the write_task prompt).`,
+          },
+        },
+      ],
+    }),
   );
 
   server.registerPrompt(

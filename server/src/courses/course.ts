@@ -1,19 +1,42 @@
-/**
- * The course tree on disk (ADR-002): content/courses/<course>/<level>/<module>/, with
- *
- *   course.yaml, level.yaml, module.yaml   title (and a course summary) per locale
- *   lesson.{en,uk}.md                      a module's lesson: front matter `title:`, `summary:`, then Markdown;
- *                                          a ```c run block is an example the learner runs, ```output its output
- *   quiz.yaml                              "check yourself" questions after the lesson
- */
+/** The course tree on disk (ADR-002): courses, levels, modules and their lessons. See LESSON_FORMAT. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { DEFAULT_LIMITS, LANGUAGES, type Runtime } from "@embeddit/runtime";
 import { parse } from "yaml";
 import { z } from "zod";
 import { COURSES } from "../tasks/catalog.ts";
 import { LOCALES } from "../tasks/task.ts";
 
 type Locale = (typeof LOCALES)[number];
+
+/** The lesson layout, for people and for agents (the MCP server serves it as a resource). */
+export const LESSON_FORMAT = `Courses, levels and modules are folders: content/courses/<course>/<level>/<module>/
+
+  course.yaml                    title { en, uk }, summary { en, uk }
+  <level>/level.yaml             title { en, uk }
+  <module>/module.yaml           title { en, uk }
+  <module>/lesson.{en,uk}.md     the module's lesson (optional): front matter \`title:\` and \`summary:\`, then Markdown
+  <module>/quiz.yaml             "check yourself" after the lesson
+  <module>/tasks/<task>/         the module's tasks (see the task format)
+
+Lesson Markdown:
+  \`\`\`c run                       an example the learner edits and runs in the browser; a whole program with main()
+  \`\`\`output                      right after a run block: exactly what it prints (checked by verify_lesson)
+  \`\`\`c fragment                  code shown, not run (it does not compile on its own)
+  Sections used so far: The problem, Minimal example, How it works, What breaks and why, Common mistakes, Summary.
+  Both locales have the same examples in the same order; only the prose is translated.
+
+quiz.yaml:
+  questions:
+    - kind: single | multiple
+      question: { en, uk }
+      code: |                    optional, shown under the question
+        ...
+      options:
+        - text: "plain" | { en, uk }
+          correct: true          exactly one for single, at least one for multiple
+      explain: { en, uk }        shown after the answer is checked
+`;
 const localized = z.object({ en: z.string().min(1), uk: z.string().min(1) }).strict();
 const titled = z.object({ title: localized, summary: localized.optional() }).strict();
 
@@ -104,4 +127,41 @@ export const text = (value: string | Record<Locale, string>, locale: Locale) => 
 export function examples(markdown: string): { language: string; code: string; expected?: string }[] {
   const found = [...markdown.matchAll(/```(\w+) run\n([\s\S]*?)```\n(?:\s*```output\n([\s\S]*?)```)?/g)];
   return found.map(([, language, code, expected]) => ({ language: language!, code: code!, expected }));
+}
+
+/** Everything wrong with a module's lesson: the format, then each example compiled, run and compared with its output. */
+export async function verifyLesson(dir: string, runtime: Runtime): Promise<string[]> {
+  let lesson: Lesson | null;
+  try {
+    lesson = loadLesson(dir);
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+  if (!lesson) return ["no lesson.en.md in this module"];
+  const problems: string[] = [];
+  const counts = LOCALES.map((locale) => examples(lesson.content[locale]).length);
+  if (new Set(counts).size > 1) problems.push(`the locales have different numbers of run examples: ${LOCALES.map((l, i) => `${l} ${counts[i]}`).join(", ")}`);
+  for (const locale of LOCALES) {
+    const content = lesson.content[locale];
+    const found = examples(content);
+    const blocks = content.match(/```\w+ run\n/g)?.length ?? 0;
+    if (found.length !== blocks) problems.push(`lesson.${locale}.md: ${blocks - found.length} run block(s) not closed by a line with \`\`\``);
+    for (const [i, example] of found.entries()) {
+      const where = `lesson.${locale}.md, example ${i + 1}`;
+      const language = LANGUAGES.find((l) => l.id === example.language);
+      if (!language) {
+        problems.push(`${where}: unknown language ${example.language}`);
+        continue;
+      }
+      const compiled = await runtime.compile({ files: [{ path: `main${language.fileExtensions[0]}`, content: example.code }], language: language.id, std: language.defaultStandard, optimization: "O1" });
+      if (!compiled.ok) {
+        problems.push(`${where}: does not compile:\n${compiled.log}`);
+        continue;
+      }
+      const run = await runtime.run(compiled.artifact, { stdin: "", limits: DEFAULT_LIMITS });
+      if (run.fault) problems.push(`${where}: ${run.fault.type}`);
+      else if (example.expected !== undefined && run.stdout !== example.expected) problems.push(`${where}: prints ${JSON.stringify(run.stdout)}, the lesson shows ${JSON.stringify(example.expected)}`);
+    }
+  }
+  return problems;
 }

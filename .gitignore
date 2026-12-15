@@ -9,6 +9,6 @@ next-env.d.ts
 !.env.example
 .DS_Store
 .vercel
-apps/web/public/rt/
+client/public/rt/
 test-results/
 playwright-report/

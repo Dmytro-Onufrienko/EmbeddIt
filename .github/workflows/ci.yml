@@ -29,27 +29,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      # The same command a reviewer runs: db, api and web, then a check of each.
+      # The same command a reviewer runs: db, server and client, then a check of the whole chain.
       - run: docker compose up -d --build
-      - name: Smoke-test the stack
+      - name: Smoke-test the stack through the client
         run: |
           body='{"task":"c/01-basics/01-arrays/01-array-sum","files":{"solution.c":"long long sum(const int *a, int n) { long long s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }"}}'
-          verdict=
-          for i in $(seq 30); do
-            # Retries until the API is up; a failed curl must not end the loop with an empty verdict.
-            if out=$(curl -sf -X POST localhost:3001/submissions -H 'content-type: application/json' -d "$body"); then
-              verdict=$(echo "$out" | jq -r .verdict)
-              break
-            fi
-            sleep 2
-          done
-          docker compose logs api
-          test "$verdict" = AC
+          # Retries until the server is up (it applies migrations first).
+          for i in $(seq 30); do curl -sf localhost:3001/health && break; sleep 2; done
           curl -sf localhost:3001/health | jq -e '.db == "up"'
           curl -sfL localhost:3000/ | grep -q EmbeddIt
+          # Through the client's /api rewrite, as the browser does: a guest session, then a stored submission.
+          curl -sf -c jar -X POST localhost:3000/api/auth/guest
+          curl -sf -b jar -X POST localhost:3000/api/submissions -H 'content-type: application/json' -d "$body" | jq -e '.verdict == "AC"'
+          curl -sf -b jar localhost:3000/api/submissions/solved | jq -e 'index("c/01-basics/01-arrays/01-array-sum") != null'
+      - if: failure()
+        run: docker compose logs server client
 
   e2e:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: embeddit
+          POSTGRES_PASSWORD: embeddit
+          POSTGRES_DB: embeddit
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U embeddit" --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -58,10 +65,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec playwright install --with-deps chromium
-      - run: pnpm --filter web e2e
+      - run: pnpm --filter client exec playwright install --with-deps chromium
+      - run: pnpm --filter client e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-traces
-          path: apps/web/test-results/
+          path: client/test-results/

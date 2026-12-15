@@ -1,6 +1,7 @@
 # ADR-001: Stack and monorepo
 
 - Status: Accepted
+- Amended by [ADR-008](008-client-and-server.md): `apps/web` is `client/`, `apps/api` is `server/`.
 - Date: 2026-12-08
 
 ## Context

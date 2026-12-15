@@ -1,6 +1,7 @@
 # ADR-003: Data access and accounts
 
 - Status: Proposed
+- Implemented by [ADR-008](008-client-and-server.md): sessions are PASETO tokens; progress is derived from submissions.
 - Date: 2026-12-09
 
 ## Context

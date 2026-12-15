@@ -6,32 +6,34 @@ Learn C, C++, Rust and embedded development right in the browser: lessons, tasks
 
 ## Stack
 
-- `apps/web`: Next.js (App Router), TypeScript
-- `apps/api`: NestJS, PostgreSQL (`pg`)
-- pnpm workspaces, Vitest, ESLint, GitHub Actions, Docker Compose
+- `client/`: Next.js (App Router), TypeScript. UI only; all data comes from the server.
+- `server/`: NestJS, PostgreSQL through TypeORM, PASETO sessions, GitHub sign-in. Owns the content, accounts and judging.
+- pnpm workspaces, Vitest, Playwright, ESLint, GitHub Actions, Docker Compose
 
 ## Layout
 
 ```
-packages/
+client/      Next.js: app/ (routes), features/ (task, playground), components/, lib/ (api, i18n)
+server/      NestJS
+  src/tasks/        task format, loader, catalog, task check; GET /tasks
+  src/submissions/  POST /submissions (judged on hidden tests, stored), history, solved tasks
+  src/auth/         PASETO sessions, GitHub OAuth, guest sign-in
+  src/users/, src/db/  entities, migrations
+  src/mcp/          MCP server over the tasks and the judge
+packages/    shared by both sides
   runtime/   Runtime contract, language plugins, C/C++ in wasm (browser and Node)
   judge/     verdicts, output comparison, complexity grading
-  content/   task format, loader, catalog, task check (Node only)
-apps/
-  web/       Next.js UI: app/ (routes), features/ (task, playground), components/, lib/
-  mcp/       MCP server over the content and the judge
-  api/       NestJS API
-content/     courses as files
+content/     courses as files, read by the server
 ```
 
-Dependencies go one way: `runtime` ← `judge` ← `content` ← apps ([ADR-006](docs/adr/006-workspace-packages.md)).
+The browser reaches the server through the client's `/api` rewrite, on one origin ([ADR-008](docs/adr/008-client-and-server.md)).
 
 ## Quick start
 
-Everything in Docker (database, API, web):
+Everything in Docker (database, server, client):
 
 ```bash
-docker compose up -d     # http://localhost:3000
+docker compose up -d     # http://localhost:3000, "Continue as guest" to submit
 ```
 
 For development (Node 24, pnpm 11, Docker for the database):
@@ -40,10 +42,10 @@ For development (Node 24, pnpm 11, Docker for the database):
 cp .env.example .env
 pnpm install
 pnpm db:up        # PostgreSQL in Docker
-pnpm dev          # web: http://localhost:3000, api: http://localhost:3001/health
+pnpm dev          # client: http://localhost:3000, server: http://localhost:3001/health
 ```
 
-Run works in the browser alone; Submit is judged by the API (ADR-007).
+Run works in the browser alone; Submit needs an account and is judged by the server (ADR-007).
 
 ## Checks
 
@@ -55,7 +57,7 @@ CI runs the same checks on every push and pull request.
 
 ## MCP server
 
-`apps/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): tools `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`; resources for the task format and statements; a `write_task` prompt. Claude Code picks it up from `.mcp.json`; other clients run `node apps/mcp/src/main.ts`.
+`server/src/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): tools `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`; resources for the task format and statements; a `write_task` prompt. Claude Code picks it up from `.mcp.json`; other clients run `node server/src/mcp/main.ts`.
 
 ## Process
 

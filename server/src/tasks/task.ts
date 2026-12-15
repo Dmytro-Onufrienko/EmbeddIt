@@ -127,7 +127,7 @@ function filesIn(dir: string, prefix = ""): string[] {
 }
 
 /** `---\ntitle: …\n---\n` front matter, then the body. */
-function frontMatter(text: string): Text {
+export function frontMatter(text: string): Text {
   const match = /^---\n([\s\S]*?)\n---\n?/.exec(text);
   if (!match) return { content: text.trim() };
   const data = parse(match[1]!) as { title?: unknown } | null;

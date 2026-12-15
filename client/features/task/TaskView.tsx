@@ -2,12 +2,13 @@
 
 import { judge, type PublicJudgeResult } from "@embeddit/judge";
 import { LANGUAGES, type Diagnostic } from "@embeddit/runtime";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CodeEditor, FileTabs } from "../../components/code-editor";
 import { Markdown } from "../../components/Markdown";
 import { RunStatus } from "../../components/RunStatus";
 import { ApiError, submit } from "../../lib/api/client";
-import { useMessages } from "../../lib/i18n/client";
+import { useLocale, useMessages } from "../../lib/i18n/client";
 import { useRuntime } from "../../lib/use-runtime";
 import { Attempts } from "./Attempts";
 import { Hints } from "./Hints";
@@ -18,6 +19,7 @@ type Mode = "run" | "submit";
 
 export function TaskView({ task }: { task: PageTask }) {
   const m = useMessages().task;
+  const locale = useLocale();
   const language = LANGUAGES.find((l) => l.id === task.run.language)!;
   const { busy, error, withRuntime, withBusy } = useRuntime();
   const starter = useMemo(() => Object.fromEntries(task.files.filter((f) => !f.readOnly).map((f) => [f.path, f.content])), [task]);
@@ -51,6 +53,11 @@ export function TaskView({ task }: { task: PageTask }) {
 
   return (
     <>
+      {task.lesson && (
+        <p className="muted">
+          <Link href={`/${locale}/lessons/${task.lesson.slug}`}>← {task.lesson.title}</Link>
+        </p>
+      )}
       <h1>{task.title}</h1>
       <Markdown html={task.statementHtml} />
       <Hints hints={task.hints} />

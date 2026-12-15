@@ -21,16 +21,18 @@ export type CodeEditorProps = {
   file: string;
   diagnostics: Diagnostic[];
   readOnly?: boolean;
+  /** CSS height; 24rem by default. */
+  height?: string;
 };
 
-export default function MonacoEditor({ value, onChange, language, file, diagnostics, readOnly = false }: CodeEditorProps) {
+export default function MonacoEditor({ value, onChange, language, file, diagnostics, readOnly = false, height = "24rem" }: CodeEditorProps) {
   const mounted = useRef<{ monaco: Monaco; editor: monacoTypes.editor.IStandaloneCodeEditor } | null>(null);
   useEffect(() => {
     if (mounted.current) showDiagnostics(mounted.current.monaco, mounted.current.editor, file, diagnostics);
   }, [diagnostics, file]); // runs after Editor has switched to the model of `file` (child effects run first)
   return (
     <Editor
-      height="24rem"
+      height={height}
       path={file}
       language={language}
       value={value}

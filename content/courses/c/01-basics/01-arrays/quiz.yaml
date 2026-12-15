@@ -1,0 +1,60 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int a[5] = { 1, 2 };
+          printf("%d %d\n", a[1], a[4]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "2 0"
+        correct: true
+      - text: "1 0"
+      - text: { uk: "2 і випадкове число", en: "2 and a random number" }
+    explain: { uk: "Індекси починаються з 0, тож `a[1]` — другий елемент, 2. Якщо в ініціалізаторі менше значень, ніж елементів, решта заповнюється нулями.", en: "Indices start at 0, so `a[1]` is the second element, 2. If the initializer has fewer values than elements, the rest are filled with zeros." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int t[] = { 3, 1, 4, 1, 5, 9 };
+          printf("%zu\n", sizeof t / sizeof t[0]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "6"
+        correct: true
+      - text: "24"
+      - text: "4"
+    explain: { uk: "`sizeof t` — розмір усього масиву в байтах (6 · 4 = 24), `sizeof t[0]` — одного елемента (4). Частка — кількість елементів. Це працює лише там, де масив оголошено.", en: "`sizeof t` is the size of the whole array in bytes (6 · 4 = 24), `sizeof t[0]` that of one element (4). The quotient is the number of elements. This works only where the array is declared." }
+  - kind: single
+    question: { uk: "Які індекси правильні для `int t[8]`?", en: "Which indices are valid for `int t[8]`?" }
+    options:
+      - text: { uk: "від 0 до 7", en: "0 to 7" }
+        correct: true
+      - text: { uk: "від 1 до 8", en: "1 to 8" }
+      - text: { uk: "від 0 до 8", en: "0 to 8" }
+    explain: { uk: "Масив з 8 елементів має індекси 0…7. `t[8]` — уже за межами, а C цього не перевіряє: запис туди псує сусідню пам'ять.", en: "An array of 8 elements has indices 0…7. `t[8]` is already outside, and C does not check it: writing there corrupts neighbouring memory." }
+  - kind: single
+    question: { uk: "Чому у функцію разом із масивом передають його довжину?", en: "Why is an array passed to a function together with its length?" }
+    options:
+      - text: { uk: "Масив приходить у функцію як вказівник на перший елемент і довжини не несе", en: "The array arrives as a pointer to its first element and carries no length" }
+        correct: true
+      - text: { uk: "Так швидше працює цикл", en: "It makes the loop faster" }
+      - text: { uk: "Без довжини програма не скомпілюється", en: "Without the length the program does not compile" }
+    explain: { uk: "Усередині функції `sizeof a` дає розмір вказівника, а не масиву. Тому довжину передають окремим параметром.", en: "Inside the function `sizeof a` gives the size of a pointer, not of the array. So the length is passed as a separate parameter." }
+  - kind: multiple
+    question: { uk: "Що допоможе знайти запис за межі масиву?", en: "What helps find a write outside an array?" }
+    options:
+      - text: { uk: "AddressSanitizer (`-fsanitize=address`)", en: "AddressSanitizer (`-fsanitize=address`)" }
+        correct: true
+      - text: { uk: "Уважна перевірка умови циклу: `i < n`, а не `i <= n`", en: "Checking the loop condition carefully: `i < n`, not `i <= n`" }
+        correct: true
+      - text: { uk: "Компілятор C завжди перевіряє індекси під час виконання", en: "The C compiler always checks indices at run time" }
+    explain: { uk: "C не перевіряє межі, тож такий запис може роками «працювати». AddressSanitizer ловить його під час запуску й показує рядок.", en: "C does not check bounds, so such a write can \"work\" for years. AddressSanitizer catches it at run time and shows the line." }

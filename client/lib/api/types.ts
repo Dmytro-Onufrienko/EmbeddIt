@@ -10,9 +10,19 @@ export type TaskPage = TaskSummary & {
   solutionNote: string;
   /** Editable files with their starter content, then provided files (read-only), in tab order. */
   files: { path: string; content: string; readOnly: boolean }[];
+  /** The module's lesson. */
+  lesson: { slug: string; title: string } | null;
   /** The judge's input for Run, in the browser: visible tests only. */
   run: Omit<JudgeTask, "complexity">;
 };
+
+export type ModuleOutline = { slug: string; title: string; lesson: { title: string; summary: string } | null; tasks: TaskSummary[] };
+export type CourseOutline = { slug: string; title: string; summary: string; levels: { slug: string; title: string; modules: ModuleOutline[] }[] };
+
+export type QuizQuestion = { kind: "single" | "multiple"; question: string; code?: string; options: string[] };
+export type LessonPage = { slug: string; title: string; summary: string; module: string; content: string; quiz: QuizQuestion[]; tasks: TaskSummary[] };
+export type QuizResult = { results: { correct: boolean; explain: string }[]; passed: boolean; saved: boolean };
+export type Progress = { lessons: string[]; tasks: string[] };
 
 export type User = { id: string; name: string; avatarUrl: string | null; provider: "github" | "guest" };
 

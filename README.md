@@ -15,6 +15,7 @@ Learn C, C++, Rust and embedded development right in the browser: lessons, tasks
 ```
 client/      Next.js: app/ (routes), features/ (task, playground), components/, lib/ (api, i18n)
 server/      NestJS
+  src/courses/      courses, levels, modules, lessons and quizzes; GET /courses, /lessons, POST /quizzes, GET /progress
   src/tasks/        task format, loader, catalog, task check; GET /tasks
   src/submissions/  POST /submissions (judged on hidden tests, stored), history, solved tasks
   src/auth/         PASETO sessions, GitHub OAuth, guest sign-in

@@ -99,3 +99,9 @@ export function loadLesson(dir: string): Lesson | null {
 }
 
 export const text = (value: string | Record<Locale, string>, locale: Locale) => (typeof value === "string" ? value : value[locale]);
+
+/** A lesson's ```<lang> run blocks, each with the ```output block right after it, if any. */
+export function examples(markdown: string): { language: string; code: string; expected?: string }[] {
+  const found = [...markdown.matchAll(/```(\w+) run\n([\s\S]*?)```\n(?:\s*```output\n([\s\S]*?)```)?/g)];
+  return found.map(([, language, code, expected]) => ({ language: language!, code: code!, expected }));
+}

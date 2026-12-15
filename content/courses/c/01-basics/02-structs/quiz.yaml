@@ -1,0 +1,66 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <stdint.h>
+
+      typedef union {
+          uint16_t word;
+          uint8_t bytes[2];
+      } Word;
+
+      int main(void) {
+          Word w;
+          w.word = 0x0102;
+          printf("%d %d\n", w.bytes[0], w.bytes[1]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "2 1"
+        correct: true
+      - text: "1 2"
+      - text: "0 258"
+    explain: { uk: "Поля об'єднання лежать за однією адресою. На little-endian платформі (WebAssembly, STM32) молодший байт 0x02 іде першим.", en: "The fields of a union share one address. On a little-endian platform (WebAssembly, STM32) the low byte 0x02 comes first." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      typedef struct {
+          int x, y;
+      } Point;
+
+      int main(void) {
+          Point a = { 1, 2 };
+          Point b = a;
+          b.x = 5;
+          printf("%d %d\n", a.x, b.x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "1 5"
+        correct: true
+      - text: "5 5"
+      - text: "1 1"
+    explain: { uk: "Присвоєння структури копіює всі поля. `b` — окрема копія, тож зміна `b.x` не торкається `a`.", en: "Assigning a structure copies all fields. `b` is a separate copy, so changing `b.x` does not touch `a`." }
+  - kind: single
+    question: { uk: "`Waypoint *wp` вказує на структуру. Як прочитати її поле `id`?", en: "`Waypoint *wp` points to a structure. How do you read its field `id`?" }
+    options:
+      - text: "`wp->id`"
+        correct: true
+      - text: "`wp.id`"
+      - text: "`*wp.id`"
+    explain: { uk: "`wp->id` — скорочення для `(*wp).id`. Запис `*wp.id` означає `*(wp.id)` — крапка має вищий пріоритет за `*`, тому це помилка.", en: "`wp->id` is short for `(*wp).id`. `*wp.id` means `*(wp.id)`: the dot binds tighter than `*`, so it is an error." }
+  - kind: multiple
+    question: { uk: "Що правда?", en: "What is true?" }
+    options:
+      - text: { uk: "Усі поля `union` починаються з однієї адреси", en: "All fields of a `union` start at the same address" }
+        correct: true
+      - text: { uk: "Компілятор може вставляти порожні байти між полями структури", en: "The compiler may insert padding bytes between structure fields" }
+        correct: true
+      - text: { uk: "Дві структури можна порівняти через `==`", en: "Two structures can be compared with `==`" }
+      - text: { uk: "`sizeof` структури завжди дорівнює сумі розмірів полів", en: "The `sizeof` of a structure always equals the sum of its field sizes" }
+    explain: { uk: "Через вирівнювання `struct { char type; int value; }` займає 8 байтів, а не 5. Структури порівнюють по полях — `==` для них не компілюється.", en: "Because of alignment `struct { char type; int value; }` takes 8 bytes, not 5. Structures are compared field by field; `==` does not compile for them." }

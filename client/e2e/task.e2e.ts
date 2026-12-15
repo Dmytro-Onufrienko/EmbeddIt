@@ -6,7 +6,7 @@ const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n  
 
 test("the home page links to the task", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("link", { name: "Sum of an array" }).click();
+  await page.getByRole("link", { name: "Sum of an array" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sum of an array");
 });
 
@@ -54,7 +54,7 @@ test("a correct solution is accepted with its complexity, stored, and the task m
   await page.reload(); // the history comes from the database, not the page's state
   await expect(page.getByTestId("attempts").locator("li")).toHaveCount(1);
   await page.goto("/en");
-  await expect(page.getByRole("listitem").filter({ hasText: "Sum of an array" })).toContainText("✓ solved");
+  await expect(page.getByRole("listitem").filter({ hasText: /^Sum of an array/ })).toContainText("✓ solved");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Continue as guest" })).toBeVisible();
   await expect(page.getByText("✓ solved")).toHaveCount(0);

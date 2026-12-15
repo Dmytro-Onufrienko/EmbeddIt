@@ -1,5 +1,5 @@
 import type { PublicJudgeResult } from "@embeddit/judge";
-import type { Attempt } from "./types";
+import type { Attempt, QuizResult } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -23,5 +23,6 @@ const post = (body?: unknown): RequestInit => ({ method: "POST", headers: { "con
 /** Judged on every test, hidden ones included (ADR-007), and stored for the signed-in learner. */
 export const submit = (task: string, files: Record<string, string>) => api<PublicJudgeResult>("/submissions", post({ task, files }));
 export const attempts = (task: string) => api<Attempt[]>(`/submissions?task=${encodeURIComponent(task)}`);
+export const checkQuiz = (lesson: string, answers: number[][], lang: string) => api<QuizResult>(`/quizzes?lang=${lang}`, post({ lesson, answers }));
 export const signInAsGuest = () => api<null>("/auth/guest", post());
 export const signOut = () => api<null>("/auth/logout", post());

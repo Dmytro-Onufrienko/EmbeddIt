@@ -3,6 +3,8 @@ import type { JudgeTask } from "@embeddit/judge";
 import { existsSync } from "node:fs";
 import { taskDir, taskSlugs } from "./catalog.ts";
 import { loadTask, LOCALES, type Task } from "./task.ts";
+import { loadLesson } from "../courses/course.ts";
+import { dirname } from "node:path";
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -16,6 +18,8 @@ export type TaskPage = TaskSummary & {
   solutionNote: string;
   /** Editable files with their starter content, then provided files (read-only), in tab order. */
   files: { path: string; content: string; readOnly: boolean }[];
+  /** The module's lesson, to go back to the theory. */
+  lesson: { slug: string; title: string } | null;
   /** The judge's input for Run: visible tests, plus the files compiled with the learner's (a harness is scaffolding). */
   run: Omit<JudgeTask, "complexity">;
 };
@@ -62,8 +66,10 @@ export class TasksService {
     // ponytail: Run with a custom checker needs the checker in the browser; run it on the server when a task has one.
     if (task.comparatorImpl.kind === "custom") throw new NotImplementedException(`${slug}: Run does not support custom checkers yet`);
     const statement = task.statement[lang];
+    const lesson = loadLesson(dirname(dirname(taskDir(slug.split("/")))));
     return {
       slug,
+      lesson: lesson && { slug: slug.split("/").slice(0, 3).join("/"), title: lesson.title[lang] },
       title: statement.title!,
       difficulty: task.difficulty,
       statement: statement.content,

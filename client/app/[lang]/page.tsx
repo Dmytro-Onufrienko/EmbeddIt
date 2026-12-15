@@ -1,25 +1,49 @@
 import Link from "next/link";
+import { progress } from "../../lib/api/progress";
 import { serverGet } from "../../lib/api/server";
-import type { Me, TaskSummary } from "../../lib/api/types";
+import type { CourseOutline } from "../../lib/api/types";
 import { localeParam } from "../../lib/i18n/server";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang, m } = await localeParam(params);
-  const [tasks, me] = await Promise.all([serverGet<TaskSummary[]>(`/tasks?lang=${lang}`), serverGet<Me>("/auth/me")]);
-  const solved = new Set(me.user ? await serverGet<string[]>("/submissions/solved") : []);
+  const [courses, done] = await Promise.all([serverGet<CourseOutline[]>(`/courses?lang=${lang}`), progress()]);
+  const mark = (finished: boolean, label: string) => finished && <span className="solved"> ✓ {label}</span>;
   return (
     <>
       <h1>EmbeddIt</h1>
       <p className="muted">{m.home.tagline}</p>
-      <h2>{m.home.tasks}</h2>
-      <ul>
-        {tasks.map(({ slug, title }) => (
-          <li key={slug}>
-            <Link href={`/${lang}/tasks/${slug}`}>{title}</Link>
-            {solved.has(slug) && <span className="solved"> ✓ {m.home.solved}</span>}
-          </li>
-        ))}
-      </ul>
+      {courses.map((course) => (
+        <section key={course.slug} aria-label={course.title}>
+          <h2>{course.title}</h2>
+          <p className="muted">{course.summary}</p>
+          {course.levels.map((level) => (
+            <section key={level.slug} aria-label={level.title}>
+              <h3>{level.title}</h3>
+              <ol className="outline">
+                {level.modules.map((module) => (
+                  <li key={module.slug}>
+                    <strong>{module.title}</strong>
+                    <ul>
+                      {module.lesson && (
+                        <li>
+                          {m.course.lesson}: <Link href={`/${lang}/lessons/${module.slug}`}>{module.lesson.title}</Link>
+                          {mark(done.lessons.has(module.slug), m.course.done)}
+                        </li>
+                      )}
+                      {module.tasks.map((t) => (
+                        <li key={t.slug}>
+                          <Link href={`/${lang}/tasks/${t.slug}`}>{t.title}</Link>
+                          {mark(done.tasks.has(t.slug), m.home.solved)}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </section>
+      ))}
     </>
   );
 }

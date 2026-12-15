@@ -6,7 +6,7 @@ test.describe("with a Ukrainian browser", () => {
   test("a path without a locale redirects to the preferred one", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/uk$/);
-    await expect(page.getByRole("heading", { name: "Задачі" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Основи C" })).toBeVisible();
     await page.goto("/playground");
     await expect(page).toHaveURL(/\/uk\/playground$/);
   });

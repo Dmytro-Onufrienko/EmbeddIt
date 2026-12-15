@@ -14,7 +14,7 @@ The web app read tasks from disk at build time, judged Run in the browser, and c
   - `client/` (Next.js): UI only. Every page gets its data from the server; nothing under `client/` reads `content/` or the database.
   - `packages/runtime` and `packages/judge` stay shared: the client compiles and judges Run in the browser (ADR-004), the server judges Submit (ADR-007).
 - **One origin.** The client rewrites `/api/*` to the server. The browser never calls the server's port, so the session cookie is first-party and there is no CORS. Server components call the server directly (`SERVER_URL`) and forward the visitor's cookie.
-- **Data through TypeORM** (ADR-003): tables `users` and `submissions`, created by a migration applied at startup. A task is solved when the learner has an AC submission; no separate progress table until something needs one.
+- **Data through TypeORM** (ADR-003): tables `users` and `submissions`, created by a migration applied at startup. A task is solved when the learner has an AC submission. A lesson is done when its quiz is passed once (`lesson_completions`); the quiz answers stay on the server.
 - **Sessions are PASETO v4.public tokens** (`paseto`, no dependencies): Ed25519-signed, holding only the user id and the expiry, in an `HttpOnly`, `SameSite=Lax` cookie for 30 days. The key is a `k4.secret` PASERK in `SESSION_KEY`.
   - Not JWT: PASETO has one algorithm per version, so there is no `alg: none` or algorithm confusion to guard against.
   - Not v4.local: it needs XChaCha20, which Node's Web Crypto lacks. Only the server reads the token, and the token holds nothing secret, so signing is enough.

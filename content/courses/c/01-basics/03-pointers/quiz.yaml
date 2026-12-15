@@ -1,0 +1,62 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int x = 3;
+          int *p = &x;
+          *p = *p * 2;
+          printf("%d\n", x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "6"
+        correct: true
+      - text: "3"
+      - text: { uk: "адреса x", en: "the address of x" }
+    explain: { uk: "`p` зберігає адресу `x`, тож `*p` — це сама змінна `x`. Запис через `*p` змінює `x`: 3 · 2 = 6.", en: "`p` holds the address of `x`, so `*p` is the variable `x` itself. Writing through `*p` changes `x`: 3 · 2 = 6." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int a[4] = { 10, 20, 30, 40 };
+          int *p = a + 1;
+          printf("%d %d\n", *p, p[2]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "20 40"
+        correct: true
+      - text: "11 30"
+      - text: "20 30"
+    explain: { uk: "`a + 1` вказує на другий елемент (зсув на один `int`, а не на байт), тож `*p` = 20. `p[2]` — те саме, що `*(p + 2)`: ще на два елементи далі, 40.", en: "`a + 1` points to the second element (a shift by one `int`, not one byte), so `*p` = 20. `p[2]` is the same as `*(p + 2)`: two elements further, 40." }
+  - kind: single
+    question: { uk: "Що не так у рядку `scanf(\"%d\", x);`, де `x` — `int`?", en: "What is wrong with `scanf(\"%d\", x);` where `x` is an `int`?" }
+    options:
+      - text: { uk: "Бракує `&`: `scanf` потребує адресу, куди записати число", en: "The `&` is missing: `scanf` needs the address to write the number to" }
+        correct: true
+      - text: { uk: "Неправильний специфікатор: треба `%i`", en: "Wrong specifier: `%i` is needed" }
+      - text: { uk: "Нічого, так теж можна", en: "Nothing, this works too" }
+    explain: { uk: "`scanf` — звичайна функція й отримує копії аргументів. Щоб записати в `x`, їй потрібна адреса `&x`. Без `&` значення `x` сприймається як адреса — запис іде навмання.", en: "`scanf` is an ordinary function and receives copies of its arguments. To write into `x` it needs the address `&x`. Without `&` the value of `x` is treated as an address, and the write goes anywhere." }
+  - kind: single
+    question: { uk: "Чому не можна повертати з функції `&counter`, де `counter` — її локальна змінна?", en: "Why must a function not return `&counter`, where `counter` is its local variable?" }
+    options:
+      - text: { uk: "Після повернення змінна перестає існувати — вказівник стає «висячим»", en: "After returning, the variable no longer exists, and the pointer dangles" }
+        correct: true
+      - text: { uk: "Адреси не можна повертати з функцій", en: "Addresses cannot be returned from functions" }
+      - text: { uk: "Це повільно", en: "It is slow" }
+    explain: { uk: "Локальні змінні живуть лише під час виклику. Повертати можна адресу того, що живе довше: елемента переданого масиву, глобальної змінної, пам'яті з `malloc`.", en: "Local variables live only during the call. You can return the address of something that lives longer: an element of a passed array, a global variable, memory from `malloc`." }
+  - kind: single
+    question: { uk: "Як називається значення вказівника «нікуди», яке перевіряють перед розіменуванням?", en: "What is the \"points nowhere\" pointer value that you check before dereferencing called?" }
+    options:
+      - text: "`NULL`"
+        correct: true
+      - text: "`void`"
+      - text: "`EOF`"
+    explain: { uk: "Функції пошуку повертають `NULL`, якщо нічого не знайшли. Розіменування `NULL` — невизначена поведінка, тож спершу перевірка `if (p != NULL)`.", en: "Search functions return `NULL` when nothing is found. Dereferencing `NULL` is undefined behaviour, so check `if (p != NULL)` first." }

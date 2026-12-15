@@ -28,6 +28,22 @@ describe("MCP server", () => {
     expect(tools.map((t) => t.name).sort()).toEqual(["get_task", "judge_solution", "list_tasks", "run_code", "verify_task"]);
   });
 
+  test("resources: the task format and every task's statement in each locale", async () => {
+    const { resources } = await client.listResources();
+    expect(resources.map((r) => r.uri)).toEqual(expect.arrayContaining(["embeddit://task-format", `embeddit://tasks/${SAMPLE}/statement.en.md`, `embeddit://tasks/${SAMPLE}/statement.uk.md`]));
+    const { contents } = await client.readResource({ uri: `embeddit://tasks/${SAMPLE}/statement.uk.md` });
+    expect(contents[0]).toMatchObject({ mimeType: "text/markdown", text: expect.stringMatching(/^# Сума масиву\n/) });
+    const format = await client.readResource({ uri: "embeddit://task-format" });
+    expect(format.contents[0]).toMatchObject({ text: expect.stringContaining("wrong/<variant>/") });
+  });
+
+  test("prompt write_task asks for a task in the module and a verify_task loop", async () => {
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(["write_task"]);
+    const { messages } = await client.getPrompt({ name: "write_task", arguments: { topic: "two pointers", module: "c/01-basics/01-arrays" } });
+    expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("content/courses/c/01-basics/01-arrays/tasks/") });
+    expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("call verify_task") });
+  });
+
   test("list_tasks has the sample task", async () => {
     expect((await call("list_tasks")).data).toContainEqual(expect.objectContaining({ slug: SAMPLE, title: "Sum of an array" }));
   });

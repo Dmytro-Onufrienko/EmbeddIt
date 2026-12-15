@@ -1,19 +1,4 @@
-/**
- * Task format (ADR-002): one folder per task, read from disk at build time or by the content check.
- *
- *   task.yaml                      taskSchema below
- *   statement.{en,uk}.md           front matter `title:`, then the text
- *   hints.{en,uk}.md               exactly three `## ` sections: direction, key idea, near-solution
- *   solution-note.{en,uk}.md       shown after an accepted submit
- *   starter/<files>                what the learner starts with: exactly `files`
- *   reference/<files>              the reference solution: exactly `files`
- *   wrong/<variant>/<some files>   deliberately wrong solutions; each must be rejected
- *   hidden/                        compiled with the learner's files, never shown (a function task's harness)
- *   provided/                      shown read-only and compiled with the learner's files
- *   tests/{visible,hidden}/NAME.in + NAME.out
- *   gen.ts                         with `complexity`: default export (n) => input
- *   checker.ts                     with `comparator: custom`: default export Checker
- */
+/** Task format (ADR-002): one folder per task, read from disk at build time or by the content check. See TASK_FORMAT. */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,6 +8,28 @@ import { COMPLEXITY_CLASSES, type Checker, type Comparator, type TestCase } from
 import { checkLanguage, DEFAULT_LIMITS, LANGUAGES, type SourceFile } from "@embeddit/runtime";
 
 export const LOCALES = ["en", "uk"] as const;
+
+/** The task folder layout, for people and for agents (the MCP server serves it as a resource). */
+export const TASK_FORMAT = `A task is a folder: content/courses/<course>/<level>/<module>/tasks/<task>/
+
+  task.yaml                      kind (stdin | function), std { default, allowed }, difficulty 1-3, files (editable),
+                                 optional: language (c), target (wasm), optimization (O1), limits, comparator
+                                 (lines | exact | tokens | custom | { kind: float, absolute, relative }), tags,
+                                 complexity { sizes (at least 5), time, memory } with classes like O(n), O(n log n)
+  statement.{en,uk}.md           front matter \`title:\`, then the text
+  hints.{en,uk}.md               exactly three \`## \` sections: direction, key idea, near-solution
+  solution-note.{en,uk}.md       shown after an accepted submit
+  starter/<files>                what the learner starts with: exactly \`files\`
+  reference/<files>              the reference solution: exactly \`files\`
+  wrong/<variant>/<some files>   deliberately wrong solutions; each must be rejected (WA, RE, TLE, ...)
+  hidden/                        compiled with the learner's files, never shown (a function task's harness,
+                                 which calls the learner's code between embeddit_measure_begin() and
+                                 embeddit_measure_end() from <embeddit.h>)
+  provided/                      shown read-only and compiled with the learner's files
+  tests/{visible,hidden}/NAME.in + NAME.out
+  gen.ts                         with complexity: default export (n: number) => string, the input of size n
+  checker.ts                     with comparator custom: default export (input, expected, actual) => { ok } | { ok: false, message }
+`;
 
 const comparator = z.union([
   z.enum(["lines", "exact", "tokens", "custom"]).transform((kind) => ({ kind })),

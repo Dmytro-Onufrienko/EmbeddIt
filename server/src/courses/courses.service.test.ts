@@ -2,9 +2,10 @@ import { HttpException } from "@nestjs/common";
 import { describe, expect, test } from "vitest";
 import { TasksService } from "../tasks/tasks.service.ts";
 import { inProcessRuntime } from "@embeddit/runtime/node";
-import { LANGUAGES, DEFAULT_LIMITS } from "@embeddit/runtime";
-import { LOCALES } from "../tasks/task.ts";
-import { examples, loadLesson, modules } from "./course.ts";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadLesson, modules, verifyLesson } from "./course.ts";
 import { CoursesService } from "./courses.service.ts";
 
 const courses = new CoursesService(new TasksService());
@@ -18,26 +19,20 @@ test("every module's lesson and quiz match the format", () => {
 test(
   "every lesson example compiles, runs and prints the output the lesson shows, in every locale",
   async () => {
-    for (const m of modules()) {
-      const lesson = loadLesson(m.dir);
-      for (const locale of LOCALES) {
-        const found = examples(lesson?.content[locale] ?? "");
-        expect(found.length, `${m.dir} lesson.${locale}.md: every run block is found`).toBe((lesson?.content[locale] ?? "").match(/```\w+ run\n/g)?.length ?? 0);
-        for (const [i, example] of found.entries()) {
-          const where = `${m.dir} lesson.${locale}.md example ${i + 1}`;
-          const language = LANGUAGES.find((l) => l.id === example.language)!;
-          const compiled = await inProcessRuntime.compile({ files: [{ path: `main${language.fileExtensions[0]}`, content: example.code }], language: language.id, std: language.defaultStandard, optimization: "O1" });
-          expect(compiled.ok, `${where}: ${compiled.log}`).toBe(true);
-          if (!compiled.ok) continue;
-          const run = await inProcessRuntime.run(compiled.artifact, { stdin: "", limits: DEFAULT_LIMITS });
-          expect(run.fault, where).toBeNull();
-          if (example.expected !== undefined) expect(run.stdout, where).toBe(example.expected);
-        }
-      }
-    }
+    for (const m of modules().filter((m) => loadLesson(m.dir))) expect(await verifyLesson(m.dir, inProcessRuntime), m.dir).toEqual([]);
   },
   600_000,
 );
+
+test("verifyLesson names a wrong output and an example that does not compile", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "lesson-"));
+  const lesson = (body: string) => `---\ntitle: T\nsummary: S\n---\n${body}`;
+  const good = '```c run\n#include <stdio.h>\nint main(void) { puts("hi"); return 0; }\n```\n\n```output\nhi\n```\n';
+  writeFileSync(join(dir, "lesson.en.md"), lesson(good.replace("hi\n```\n", "bye\n```\n")));
+  writeFileSync(join(dir, "lesson.uk.md"), lesson(good.replace("puts", "putz(")));
+  const problems = await verifyLesson(dir, inProcessRuntime);
+  expect(problems).toEqual([expect.stringContaining('lesson.en.md, example 1: prints "hi\\n", the lesson shows "bye\\n"'), expect.stringContaining("lesson.uk.md, example 1: does not compile")]);
+}, 120_000);
 
 describe("CoursesService", () => {
   test("the outline has the C course, its arrays module with the lesson and both tasks", async () => {

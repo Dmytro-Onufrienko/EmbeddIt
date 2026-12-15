@@ -23,10 +23,20 @@ beforeAll(async () => {
 afterAll(() => client.close());
 
 describe("MCP server", () => {
-  test("lists the five tools", async () => {
+  test("lists the tools", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(["get_task", "judge_solution", "list_tasks", "run_code", "verify_task"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["get_task", "judge_solution", "list_lessons", "list_tasks", "run_code", "verify_lesson", "verify_task"]);
   });
+
+  test("lessons: listed, readable as resources, verified", async () => {
+    expect((await call("list_lessons")).data).toContainEqual({ slug: "c/01-basics/01-arrays", lesson: "Arrays" });
+    const { resources } = await client.listResources();
+    expect(resources.map((r) => r.uri)).toEqual(expect.arrayContaining(["embeddit://lesson-format", "embeddit://lessons/c/01-basics/01-arrays/lesson.uk.md"]));
+    const { contents } = await client.readResource({ uri: "embeddit://lessons/c/01-basics/01-arrays/lesson.uk.md" });
+    expect(contents[0]).toMatchObject({ text: expect.stringMatching(/^# Масиви\n[\s\S]*```c run/) });
+    expect((await call("verify_lesson", { module: "c/01-basics/01-arrays" })).data).toEqual({ ok: true, problems: [] });
+    expect((await call("verify_lesson", { module: "../../etc" })).isError).toBe(true);
+  }, TIMEOUT);
 
   test("resources: the task format and every task's statement in each locale", async () => {
     const { resources } = await client.listResources();
@@ -38,7 +48,7 @@ describe("MCP server", () => {
   });
 
   test("prompt write_task asks for a task in the module and a verify_task loop", async () => {
-    expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(["write_task"]);
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(["write_lesson", "write_task"]);
     const { messages } = await client.getPrompt({ name: "write_task", arguments: { topic: "two pointers", module: "c/01-basics/01-arrays" } });
     expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("content/courses/c/01-basics/01-arrays/tasks/") });
     expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("call verify_task") });

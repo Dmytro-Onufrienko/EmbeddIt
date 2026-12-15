@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { signInAsGuest, typeCode } from "./helpers";
 
-const TASK = "/en/tasks/c/01-basics/04-structs/01-stack";
-const REFERENCE = readFileSync(new URL("../../content/courses/c/01-basics/04-structs/tasks/01-stack/reference/stack.c", import.meta.url), "utf8");
+const TASK = "/en/tasks/c/01-basics/05-structs/01-stack";
+const REFERENCE = readFileSync(new URL("../../content/courses/c/01-basics/05-structs/tasks/01-stack/reference/stack.c", import.meta.url), "utf8");
 
 test("a provided header opens read-only in its own tab, and the solution file is judged with it", async ({ page }) => {
   await page.goto(TASK);

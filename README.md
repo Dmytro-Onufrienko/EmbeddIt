@@ -55,7 +55,7 @@ CI runs the same checks on every push and pull request.
 
 ## MCP server
 
-`apps/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`. Claude Code picks it up from `.mcp.json`; other clients run `node apps/mcp/src/main.ts`.
+`apps/mcp` exposes the tasks and the judge to AI agents ([ADR-005](docs/adr/005-mcp-server.md)): tools `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`; resources for the task format and statements; a `write_task` prompt. Claude Code picks it up from `.mcp.json`; other clients run `node apps/mcp/src/main.ts`.
 
 ## Process
 

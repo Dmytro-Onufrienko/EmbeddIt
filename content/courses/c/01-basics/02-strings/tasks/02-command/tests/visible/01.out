@@ -1,0 +1,3 @@
+set SPEED = 42
+get SPEED
+error

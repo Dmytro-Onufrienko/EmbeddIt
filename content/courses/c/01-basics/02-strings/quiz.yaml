@@ -1,0 +1,62 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          char name[10] = "drone";
+          printf("%zu %zu\n", strlen(name), sizeof name);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "5 10"
+        correct: true
+      - text: "6 10"
+      - text: "5 6"
+    explain: { uk: "`strlen` рахує символи до `'\\0'` — 5. `sizeof` — розмір масиву, оголошеного на 10 байтів, незалежно від того, скільки з них зайнято.", en: "`strlen` counts characters up to `'\\0'`: 5. `sizeof` is the size of the array, declared as 10 bytes, no matter how many are used." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          char buf[5];
+          snprintf(buf, sizeof buf, "%s", "BERKUT");
+          printf("%s\n", buf);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "BERK"
+        correct: true
+      - text: "BERKU"
+      - text: "BERKUT"
+    explain: { uk: "`snprintf` записує не більше `sizeof buf` байтів разом із завершальним `'\\0'`: 4 літери й нуль. Рядок обрізається, але пам'ять за буфером не пошкоджується.", en: "`snprintf` writes at most `sizeof buf` bytes including the terminating `'\\0'`: 4 letters and the zero. The string is cut, but memory past the buffer is not damaged." }
+  - kind: single
+    question: { uk: "Скільки байтів потрібно, щоб зберегти рядок `\"Sokil\"`?", en: "How many bytes are needed to store the string `\"Sokil\"`?" }
+    options:
+      - text: "6"
+        correct: true
+      - text: "5"
+      - text: "7"
+    explain: { uk: "5 літер і нульовий байт `'\\0'` у кінці. Забуте місце для нуля — одна з найчастіших помилок з рядками.", en: "5 letters and the null byte `'\\0'` at the end. Forgetting room for the zero is one of the most common string bugs." }
+  - kind: single
+    question: { uk: "Як правильно перевірити, що рядок `cmd` дорівнює `\"LAND\"`?", en: "How do you correctly check that the string `cmd` equals `\"LAND\"`?" }
+    options:
+      - text: "`strcmp(cmd, \"LAND\") == 0`"
+        correct: true
+      - text: "`cmd == \"LAND\"`"
+      - text: "`strcmp(cmd, \"LAND\") == 1`"
+    explain: { uk: "`==` порівнює адреси, а не вміст. `strcmp` повертає 0, коли рядки однакові, і від'ємне чи додатне число, коли різні.", en: "`==` compares addresses, not contents. `strcmp` returns 0 when the strings are equal and a negative or positive number when they differ." }
+  - kind: multiple
+    question: { uk: "Що правда про `fgets(buf, sizeof buf, stdin)`?", en: "What is true about `fgets(buf, sizeof buf, stdin)`?" }
+    options:
+      - text: { uk: "Залишає `'\\n'` у кінці прочитаного рядка, якщо він вмістився", en: "It keeps the `'\\n'` at the end of the line read, if it fits" }
+        correct: true
+      - text: { uk: "Не запише більше, ніж розмір буфера", en: "It does not write more than the buffer size" }
+        correct: true
+      - text: { uk: "Зупиняється на першому пробілі", en: "It stops at the first space" }
+    explain: { uk: "`fgets` читає рядок цілком, з пробілами, і обмежений розміром буфера. Залишений `'\\n'` прибирають: `buf[strcspn(buf, \"\\n\")] = '\\0';`. На пробілі зупиняється `scanf(\"%s\")`.", en: "`fgets` reads the whole line, spaces included, and is limited by the buffer size. The kept `'\\n'` is removed with `buf[strcspn(buf, \"\\n\")] = '\\0';`. It is `scanf(\"%s\")` that stops at a space." }

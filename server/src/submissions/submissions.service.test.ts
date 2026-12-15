@@ -10,7 +10,7 @@ import { SubmissionsService } from "./submissions.service.ts";
 
 const TIMEOUT = 300_000;
 const SUM = "c/01-basics/01-arrays/01-array-sum";
-const STACK = "c/01-basics/04-structs/01-stack";
+const STACK = "c/01-basics/05-structs/01-stack";
 const source = (slug: string, file: string) => {
   const [course, level, module, task] = slug.split("/");
   return readFileSync(join(COURSES, course!, level!, module!, "tasks", task!, file), "utf8");

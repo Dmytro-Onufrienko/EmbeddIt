@@ -28,17 +28,22 @@ Dependencies go one way: `runtime` ← `judge` ← `content` ← apps ([ADR-006]
 
 ## Quick start
 
-Requirements: Node 24, pnpm 11, Docker.
+Everything in Docker (database, API, web):
+
+```bash
+docker compose up -d     # http://localhost:3000
+```
+
+For development (Node 24, pnpm 11, Docker for the database):
 
 ```bash
 cp .env.example .env
 pnpm install
 pnpm db:up        # PostgreSQL in Docker
 pnpm dev          # web: http://localhost:3000, api: http://localhost:3001/health
-                  # Run works in the browser alone; Submit is judged by the API (ADR-007)
 ```
 
-The whole backend in Docker: `docker compose up --build`.
+Run works in the browser alone; Submit is judged by the API (ADR-007).
 
 ## Checks
 

@@ -22,11 +22,25 @@ services:
     environment:
       DATABASE_URL: postgres://embeddit:embeddit@db:5432/embeddit
       PORT: 3001
+      JUDGE_WORKERS: 2
+      WEB_ORIGIN: http://localhost:3000
     ports:
       - "3001:3001"
     depends_on:
       db:
         condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # The browser calls the API on the host's published port.
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
 
 volumes:
   db-data:

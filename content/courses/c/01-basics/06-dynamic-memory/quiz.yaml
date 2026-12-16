@@ -1,0 +1,49 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int main(void) {
+          int *p = calloc(3, sizeof *p);
+          if (!p) return 1;
+          p[1] = 5;
+          printf("%d %d %d\n", p[0], p[1], p[2]);
+          free(p);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "5 0 0"
+      - text: "0 5 5"
+      - text: "0 5 0"
+        correct: true
+    explain: { uk: "`calloc` заповнює виділену пам'ять нулями, тому незаписані елементи дорівнюють 0. Від `malloc` такого чекати не можна: там сміття.", en: "`calloc` fills the allocated memory with zeros, so the elements not written are 0. You cannot expect that from `malloc`: it gives garbage." }
+  - kind: single
+    question: { uk: "Чим небезпечний рядок `p = realloc(p, 2 * n * sizeof *p);`?", en: "What is dangerous about the line `p = realloc(p, 2 * n * sizeof *p);`?" }
+    options:
+      - text: { uk: "Якщо `realloc` поверне `NULL`, адреса старої ділянки втрачена", en: "If `realloc` returns `NULL`, the address of the old block is lost" }
+        correct: true
+      - text: { uk: "`realloc` завжди стирає старі дані", en: "`realloc` always erases the old data" }
+      - text: { uk: "`realloc` не можна викликати для пам'яті з `malloc`", en: "`realloc` cannot be called on memory from `malloc`" }
+    explain: { uk: "Якщо `realloc` не зможе виділити пам'ять, він поверне `NULL`, а стара ділянка лишиться дійсною. Після такого присвоєння її адреса втрачена — це витік. Результат пишуть у тимчасову змінну.", en: "If `realloc` cannot allocate memory, it returns `NULL` and the old block stays valid. After such an assignment its address is lost — a leak. The result goes into a temporary variable." }
+  - kind: multiple
+    question: { uk: "Які з цих дій — помилки роботи з пам'яттю?", en: "Which of these are memory errors?" }
+    options:
+      - text: { uk: "Викликати `free(p)` двічі", en: "Calling `free(p)` twice" }
+        correct: true
+      - text: { uk: "Не викликати `free` для блоку, який більше не потрібен", en: "Not calling `free` for a block that is no longer needed" }
+        correct: true
+      - text: { uk: "Викликати `free(NULL)`", en: "Calling `free(NULL)`" }
+      - text: { uk: "Записати в `p[0]` після `free(p)`", en: "Writing to `p[0]` after `free(p)`" }
+        correct: true
+    explain: { uk: "Запис після `free` і повторний `free` — невизначена поведінка, а невикликаний `free` — витік. `free(NULL)` за стандартом нічого не робить і безпечний.", en: "Writing after `free` and a second `free` are undefined behaviour, and a missing `free` is a leak. `free(NULL)` does nothing by the standard and is safe." }
+  - kind: single
+    question: { uk: "Скільки байтів виділить `malloc(10 * sizeof(int))`, якщо `int` займає 4 байти?", en: "How many bytes does `malloc(10 * sizeof(int))` allocate if an `int` takes 4 bytes?" }
+    options:
+      - text: "40"
+        correct: true
+      - text: "10"
+      - text: "14"
+    explain: { uk: "`malloc` рахує в байтах: 10 елементів по 4 байти — 40. Поширена помилка — `malloc(10)`, що дає лише 10 байтів, тобто два з половиною `int`.", en: "`malloc` counts in bytes: 10 elements of 4 bytes is 40. A common mistake is `malloc(10)`, which gives only 10 bytes, two and a half `int`s." }

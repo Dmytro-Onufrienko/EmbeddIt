@@ -1,0 +1,55 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      #define DOUBLE(x) x + x
+
+      int main(void) {
+          printf("%d\n", 3 * DOUBLE(2));
+          return 0;
+      }
+    run: true
+    options:
+      - text: "12"
+      - text: "10"
+      - text: "8"
+        correct: true
+    explain: { uk: "Макрос підставляється як текст: `3 * DOUBLE(2)` стає `3 * 2 + 2`, тобто 8. З дужками `((x) + (x))` було б 12.", en: "A macro is substituted as text: `3 * DOUBLE(2)` becomes `3 * 2 + 2`, that is 8. With the parentheses `((x) + (x))` it would be 12." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      #define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+      int main(void) {
+          int i = 5;
+          int m = MAX(i++, 3);
+          printf("%d %d\n", m, i);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "6 7"
+        correct: true
+      - text: "5 6"
+      - text: "6 6"
+    explain: { uk: "Параметр `a` трапляється в тексті макросу двічі, тому `i++` виконується двічі: спершу в порівнянні, потім у вибраній гілці. `m` = 6, а `i` = 7.", en: "The parameter `a` appears twice in the macro text, so `i++` runs twice: first in the comparison, then in the chosen branch. `m` = 6 and `i` = 7." }
+  - kind: single
+    question: { uk: "Навіщо в заголовку рядки `#ifndef SENSOR_H` / `#define SENSOR_H` / `#endif`?", en: "Why does a header have the lines `#ifndef SENSOR_H` / `#define SENSOR_H` / `#endif`?" }
+    options:
+      - text: { uk: "Щоб увімкнути режим налагодження", en: "To turn on debug mode" }
+      - text: { uk: "Щоб вміст заголовка не потрапив у файл двічі", en: "So that the header's contents do not get into a file twice" }
+        correct: true
+      - text: { uk: "Щоб заголовок компілювався швидше", en: "So that the header compiles faster" }
+    explain: { uk: "Це include guard. Під час другого підключення `SENSOR_H` уже визначено, і препроцесор пропускає вміст, тому типи не визначаються двічі.", en: "It is an include guard. On the second inclusion `SENSOR_H` is already defined, and the preprocessor skips the contents, so types are not defined twice." }
+  - kind: single
+    question: { uk: "Чому макрос з кількох інструкцій загортають у `do { … } while (0)`?", en: "Why is a macro of several statements wrapped in `do { … } while (0)`?" }
+    options:
+      - text: { uk: "Щоб тіло виконалося двічі", en: "So that the body runs twice" }
+      - text: { uk: "Без цього макрос не може мати параметрів", en: "Without it a macro cannot have parameters" }
+      - text: { uk: "Щоб він поводився як одна інструкція, зокрема перед `else`", en: "So that it behaves as one statement, including before `else`" }
+        correct: true
+    explain: { uk: "Так макрос стає однією інструкцією, що вимагає `;` після себе. З простими `{ … }` рядок `if (c) M(x); else …` не компілюється: `;` закриває `if`, і `else` лишається без пари.", en: "That makes the macro one statement that needs a `;` after it. With plain `{ … }` the line `if (c) M(x); else …` does not compile: the `;` ends the `if`, and the `else` is left without a pair." }

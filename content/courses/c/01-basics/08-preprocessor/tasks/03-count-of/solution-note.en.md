@@ -1,0 +1,1 @@
+`sizeof` is computed at compile time, so `COUNT_OF` costs nothing at run time. It works only for a real array: for a pointer (a function parameter included) `sizeof` gives the pointer size, and the result is wrong.

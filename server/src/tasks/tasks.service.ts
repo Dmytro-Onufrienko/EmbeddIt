@@ -69,7 +69,7 @@ export class TasksService {
     const lesson = loadLesson(dirname(dirname(taskDir(slug.split("/")))));
     return {
       slug,
-      lesson: lesson && { slug: slug.split("/").slice(0, 3).join("/"), title: lesson.title[lang] },
+      lesson: lesson && { slug: slug.split("/").slice(0, 4).join("/"), title: lesson.title[lang] },
       title: statement.title!,
       difficulty: task.difficulty,
       statement: statement.content,

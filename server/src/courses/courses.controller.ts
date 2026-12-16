@@ -29,7 +29,7 @@ export class CoursesController {
     return this.courses.outlines(locale(lang));
   }
 
-  /** GET /lessons/c/01-basics/01-arrays?lang=uk */
+  /** GET /lessons/c/01-basics/03-data/01-arrays?lang=uk */
   @Get("lessons/*slug")
   lesson(@Param("slug") slug: string[] | string, @Query("lang") lang: unknown): Promise<LessonPage> {
     return this.courses.page(Array.isArray(slug) ? slug.join("/") : slug, locale(lang));

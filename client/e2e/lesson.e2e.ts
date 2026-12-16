@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsGuest } from "./helpers";
 
-const LESSON = "/en/lessons/c/01-basics/01-arrays";
+const LESSON = "/en/lessons/c/01-basics/03-data/01-arrays";
 
 test("from the home page to the lesson: an example runs, the quiz is checked, the lesson is marked done", async ({ page }) => {
   await page.goto("/en");

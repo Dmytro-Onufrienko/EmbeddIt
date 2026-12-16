@@ -33,7 +33,7 @@ jobs:
       - run: docker compose up -d --build
       - name: Smoke-test the stack through the client
         run: |
-          body='{"task":"c/01-basics/01-arrays/01-array-sum","files":{"solution.c":"long long sum(const int *a, int n) { long long s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }"}}'
+          body='{"task":"c/01-basics/03-data/01-arrays/01-array-sum","files":{"solution.c":"long long sum(const int *a, int n) { long long s = 0; for (int i = 0; i < n; i++) s += a[i]; return s; }"}}'
           # Retries until the server is up (it applies migrations first).
           for i in $(seq 30); do curl -sf localhost:3001/health && break; sleep 2; done
           curl -sf localhost:3001/health | jq -e '.db == "up"'
@@ -41,7 +41,7 @@ jobs:
           # Through the client's /api rewrite, as the browser does: a guest session, then a stored submission.
           curl -sf -c jar -X POST localhost:3000/api/auth/guest
           curl -sf -b jar -X POST localhost:3000/api/submissions -H 'content-type: application/json' -d "$body" | jq -e '.verdict == "AC"'
-          curl -sf -b jar localhost:3000/api/submissions/solved | jq -e 'index("c/01-basics/01-arrays/01-array-sum") != null'
+          curl -sf -b jar localhost:3000/api/submissions/solved | jq -e 'index("c/01-basics/03-data/01-arrays/01-array-sum") != null'
       - if: failure()
         run: docker compose logs server client
 

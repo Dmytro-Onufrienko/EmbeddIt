@@ -19,27 +19,32 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           {course.levels.map((level) => (
             <section key={level.slug} aria-label={level.title}>
               <h3>{level.title}</h3>
-              <ol className="outline">
-                {level.modules.map((module) => (
-                  <li key={module.slug}>
-                    <strong>{module.title}</strong>
-                    <ul>
-                      {module.lesson && (
-                        <li>
-                          {m.course.lesson}: <Link href={`/${lang}/lessons/${module.slug}`}>{module.lesson.title}</Link>
-                          {mark(done.lessons.has(module.slug), m.course.done)}
-                        </li>
-                      )}
-                      {module.tasks.map((t) => (
-                        <li key={t.slug}>
-                          <Link href={`/${lang}/tasks/${t.slug}`}>{t.title}</Link>
-                          {mark(done.tasks.has(t.slug), m.home.solved)}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
+              {level.sections.map((section) => (
+                <section key={section.slug} aria-label={section.title}>
+                  <h4>{section.title}</h4>
+                  <ol className="outline">
+                    {section.modules.map((module) => (
+                      <li key={module.slug}>
+                        <strong>{module.title}</strong>
+                        <ul>
+                          {module.lesson && (
+                            <li>
+                              {m.course.lesson}: <Link href={`/${lang}/lessons/${module.slug}`}>{module.lesson.title}</Link>
+                              {mark(done.lessons.has(module.slug), m.course.done)}
+                            </li>
+                          )}
+                          {module.tasks.map((t) => (
+                            <li key={t.slug}>
+                              <Link href={`/${lang}/tasks/${t.slug}`}>{t.title}</Link>
+                              {mark(done.tasks.has(t.slug), m.home.solved)}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
             </section>
           ))}
         </section>

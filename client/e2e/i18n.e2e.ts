@@ -20,7 +20,7 @@ test("an unsupported browser language gets English", async ({ browser }) => {
 });
 
 test("the task page and its verdicts are in Ukrainian, and the switcher keeps the page", async ({ page }) => {
-  await page.goto("/uk/tasks/c/01-basics/01-arrays/01-array-sum");
+  await page.goto("/uk/tasks/c/01-basics/03-data/01-arrays/01-array-sum");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Сума масиву");
   await expect(page.locator("html")).toHaveAttribute("lang", "uk");
   await expect(page.locator(".monaco-editor .view-lines")).toBeVisible({ timeout: 60_000 });
@@ -29,7 +29,7 @@ test("the task page and its verdicts are in Ukrainian, and the switcher keeps th
   await expect(page.getByTestId("test").first()).toContainText("Тест 1: Неправильна відповідь");
 
   await page.getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/tasks\/c\/01-basics\/01-arrays\/01-array-sum$/);
+  await expect(page).toHaveURL(/\/en\/tasks\/c\/01-basics\/03-data\/01-arrays\/01-array-sum$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sum of an array");
 });
 

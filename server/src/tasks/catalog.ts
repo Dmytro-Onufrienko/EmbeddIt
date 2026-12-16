@@ -1,4 +1,4 @@
-/** Where tasks live: content/courses/<course>/<level>/<module>/tasks/<task>, addressed by the slug [course, level, module, task]. */
+/** Where tasks live: content/courses/<course>/<level>/<section>/<module>/tasks/<task>, addressed by the slug [course, level, section, module, task]. */
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -20,14 +20,13 @@ function sub(...path: string[]): string[] {
 }
 
 export function taskSlugs(): string[][] {
-  return sub().flatMap((c) => sub(c).flatMap((l) => sub(c, l).flatMap((m) => sub(c, l, m, "tasks").map((t) => [c, l, m, t]))));
+  return sub().flatMap((c) => sub(c).flatMap((l) => sub(c, l).flatMap((s) => sub(c, l, s).flatMap((m) => sub(c, l, s, m, "tasks").map((t) => [c, l, s, m, t])))));
 }
 
 /** Folder names only: a slug from outside (the MCP server) cannot climb out with "..". */
 const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 export function taskDir(slug: string[]): string {
-  const [course, level, module, task, ...rest] = slug;
-  if (!course || !level || !module || !task || rest.length > 0 || !slug.every((s) => SEGMENT.test(s))) throw new Error(`not a task slug: ${slug.join("/")}`);
-  return join(COURSES, course, level, module, "tasks", task);
+  if (slug.length !== 5 || !slug.every((s) => SEGMENT.test(s))) throw new Error(`not a task slug: ${slug.join("/")}`);
+  return join(COURSES, ...slug.slice(0, 4), "tasks", slug[4]!);
 }

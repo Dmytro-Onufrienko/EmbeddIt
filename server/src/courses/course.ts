@@ -1,4 +1,4 @@
-/** The course tree on disk (ADR-002): courses, levels, modules and their lessons. See LESSON_FORMAT. */
+/** The course tree on disk (ADR-002): courses, levels, sections, modules and their lessons. See LESSON_FORMAT. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEFAULT_LIMITS, LANGUAGES, type Runtime } from "@embeddit/runtime";
@@ -10,10 +10,11 @@ import { LOCALES } from "../tasks/task.ts";
 type Locale = (typeof LOCALES)[number];
 
 /** The lesson layout, for people and for agents (the MCP server serves it as a resource). */
-export const LESSON_FORMAT = `Courses, levels and modules are folders: content/courses/<course>/<level>/<module>/
+export const LESSON_FORMAT = `Courses, levels, sections and modules are folders: content/courses/<course>/<level>/<section>/<module>/
 
   course.yaml                    title { en, uk }, summary { en, uk }
   <level>/level.yaml             title { en, uk }
+  <section>/section.yaml         title { en, uk }
   <module>/module.yaml           title { en, uk }
   <module>/lesson.{en,uk}.md     the module's lesson (optional): front matter \`title:\` and \`summary:\`, then Markdown
   <module>/quiz.yaml             "check yourself" after the lesson
@@ -89,16 +90,20 @@ function yaml<T>(file: string, schema: z.ZodType<T>): T {
 
 export const titleOf = (dir: string, file: string) => yaml(join(dir, file), titled);
 
-export type ModuleRef = { course: string; level: string; module: string };
+/** A module: `path` is [course, level, section, module], `slug` the same joined with "/". */
+export type ModuleRef = { path: string[]; slug: string; dir: string };
 
-export function modules(): (ModuleRef & { dir: string })[] {
-  return folders(COURSES).flatMap((course) =>
-    folders(join(COURSES, course)).flatMap((level) => folders(join(COURSES, course, level)).map((module) => ({ course, level, module, dir: join(COURSES, course, level, module) }))),
-  );
+export function modules(): ModuleRef[] {
+  const below = (path: string[]): string[][] => folders(join(COURSES, ...path)).map((name) => [...path, name]);
+  return below([])
+    .flatMap(below)
+    .flatMap(below)
+    .flatMap(below)
+    .map((path) => ({ path, slug: path.join("/"), dir: join(COURSES, ...path) }));
 }
 
 export function moduleDir(slug: string[]): string {
-  if (slug.length !== 3 || !slug.every((s) => SEGMENT.test(s))) throw new ContentNotFound(`not a lesson: ${slug.join("/")}`);
+  if (slug.length !== 4 || !slug.every((s) => SEGMENT.test(s))) throw new ContentNotFound(`not a lesson: ${slug.join("/")}`);
   const dir = join(COURSES, ...slug);
   if (!existsSync(join(dir, "module.yaml"))) throw new ContentNotFound(`not a lesson: ${slug.join("/")}`);
   return dir;

@@ -5,13 +5,14 @@ import { type Locale, type TaskSummary, TasksService } from "../tasks/tasks.serv
 import { ContentNotFound, type Lesson, loadLesson, moduleDir, modules, text, titleOf } from "./course.ts";
 
 export type ModuleOutline = { slug: string; title: string; lesson: { title: string; summary: string } | null; tasks: TaskSummary[] };
-export type CourseOutline = { slug: string; title: string; summary: string; levels: { slug: string; title: string; modules: ModuleOutline[] }[] };
+type Titled = { slug: string; title: string };
+export type CourseOutline = Titled & { summary: string; levels: (Titled & { sections: (Titled & { modules: ModuleOutline[] })[] })[] };
 
 export type QuizQuestion = { kind: "single" | "multiple"; question: string; code?: string; options: string[] };
 export type LessonPage = { slug: string; title: string; summary: string; module: string; content: string; quiz: QuizQuestion[]; tasks: TaskSummary[] };
 export type QuizResult = { results: { correct: boolean; explain: string }[]; passed: boolean };
 
-/** Courses, levels, modules and lessons. Content ships with the server, so a loaded lesson is kept. */
+/** Courses, levels, sections, modules and lessons. Content ships with the server, so a loaded lesson is kept. */
 @Injectable()
 export class CoursesService {
   private readonly lessons = new Map<string, Lesson | null>();
@@ -21,19 +22,22 @@ export class CoursesService {
   async outlines(lang: Locale): Promise<CourseOutline[]> {
     const tasks = await this.tasks.summaries(lang);
     const courses: CourseOutline[] = [];
-    for (const m of modules()) {
-      let course = courses.find((c) => c.slug === m.course);
+    const meta = (slug: string, file: string) => titleOf(join(COURSES, slug), file);
+    for (const { path, slug, dir } of modules()) {
+      const [c, l, s] = [1, 2, 3].map((n) => path.slice(0, n).join("/")) as [string, string, string];
+      let course = courses.find((x) => x.slug === c);
       if (!course) {
-        const meta = titleOf(join(COURSES, m.course), "course.yaml");
-        courses.push((course = { slug: m.course, title: meta.title[lang], summary: meta.summary?.[lang] ?? "", levels: [] }));
+        const { title, summary } = meta(c, "course.yaml");
+        courses.push((course = { slug: c, title: title[lang], summary: summary?.[lang] ?? "", levels: [] }));
       }
-      let level = course.levels.find((l) => l.slug === m.level);
-      if (!level) course.levels.push((level = { slug: m.level, title: titleOf(join(COURSES, m.course, m.level), "level.yaml").title[lang], modules: [] }));
-      const slug = `${m.course}/${m.level}/${m.module}`;
+      let level = course.levels.find((x) => x.slug === l);
+      if (!level) course.levels.push((level = { slug: l, title: meta(l, "level.yaml").title[lang], sections: [] }));
+      let section = level.sections.find((x) => x.slug === s);
+      if (!section) level.sections.push((section = { slug: s, title: meta(s, "section.yaml").title[lang], modules: [] }));
       const lesson = this.lesson(slug);
-      level.modules.push({
+      section.modules.push({
         slug,
-        title: titleOf(m.dir, "module.yaml").title[lang],
+        title: titleOf(dir, "module.yaml").title[lang],
         lesson: lesson && { title: lesson.title[lang], summary: lesson.summary[lang] },
         tasks: tasks.filter((t) => t.slug.startsWith(`${slug}/`)),
       });

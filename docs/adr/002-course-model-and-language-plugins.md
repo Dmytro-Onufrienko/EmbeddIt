@@ -14,12 +14,12 @@ The prototype had one course split into levels, and the runtime was picked per l
 ### Content hierarchy
 
 ```
-Course ─┬─ Level ─┬─ Module ─┬─ Lesson   (theory + "check yourself" questions)
-        │         │          └─ Task     (code to write, judged by tests)
+Course ─┬─ Level ─┬─ Section ─┬─ Module ─┬─ Lesson   (theory + "check yourself" questions)
+        │         │           │          └─ Task     (code to write, judged by tests)
 ```
 
 - **Course**: one subject with one primary language and target, e.g. `c`, `cpp`, `rust`, `embedded-stm32`. Courses are independent: progress, order and prerequisites live inside a course. A course may recommend another one (embedded recommends C) but never requires it.
-- **Level → Module**: ordering and grouping only.
+- **Level → Section → Module**: ordering and grouping only. A section groups related modules within a level (data, memory).
 - **Lesson** and **Task** are the units a learner completes. A task declares `language`, `target` and the allowed language standards.
 - Content lives in the repository as files (Markdown + YAML), one folder per item, validated by schemas in CI. Locales are sibling files (`statement.en.md`, `statement.uk.md`).
 - Hidden tests and reference solutions are content too, but they are served only by the API, never bundled into the web app.

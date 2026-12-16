@@ -1,0 +1,56 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          FILE *f = fopen("q.txt", "w");
+          if (!f) return 1;
+          fprintf(f, "a\nb\n");
+          fclose(f);
+          f = fopen("q.txt", "a");
+          if (!f) return 1;
+          fprintf(f, "c\n");
+          fclose(f);
+          f = fopen("q.txt", "r");
+          if (!f) return 1;
+          char line[16];
+          int n = 0;
+          while (fgets(line, sizeof line, f)) n++;
+          fclose(f);
+          printf("%d\n", n);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "1"
+      - text: "2"
+      - text: "3"
+        correct: true
+    explain: { uk: "Режим `\"w\"` створив файл із двох рядків, `\"a\"` дописав третій у кінець, не стираючи вмісту. `fgets` прочитав три рядки.", en: "Mode `\"w\"` created a file of two lines, `\"a\"` appended a third one to the end without erasing the contents. `fgets` read three lines." }
+  - kind: single
+    question: { uk: "Що повертає `fopen`, якщо файл відкрити не вдалося?", en: "What does `fopen` return when the file cannot be opened?" }
+    options:
+      - text: "0"
+      - text: "NULL"
+        correct: true
+      - text: "EOF"
+      - text: "-1"
+    explain: { uk: "`NULL`. Тому результат `fopen` перевіряють завжди, до першого `fprintf` чи `fscanf`.", en: "`NULL`. That is why the result of `fopen` is always checked, before the first `fprintf` or `fscanf`." }
+  - kind: single
+    question: { uk: "Чому цикл `while (!feof(f)) { fscanf(f, \"%d\", &v); … }` обробляє зайве значення?", en: "Why does the loop `while (!feof(f)) { fscanf(f, \"%d\", &v); … }` process an extra value?" }
+    options:
+      - text: { uk: "`feof` завжди повертає 0 для текстових файлів", en: "`feof` always returns 0 for text files" }
+      - text: { uk: "`feof` стає істинним лише після невдалої спроби читання", en: "`feof` becomes true only after a failed read attempt" }
+        correct: true
+      - text: { uk: "`fscanf` пропускає перше число файлу", en: "`fscanf` skips the first number of the file" }
+    explain: { uk: "`feof` стає істинним лише після того, як читання вже не вдалося. Останній крок циклу працює зі старим `v`. Умовою має бути результат самого читання: `while (fscanf(f, \"%d\", &v) == 1)`.", en: "`feof` becomes true only after a read has already failed. The last step of the loop works with the old `v`. The condition must be the result of the read itself: `while (fscanf(f, \"%d\", &v) == 1)`." }
+  - kind: single
+    question: { uk: "Чому результат `fgetc` зберігають в `int`, а не в `char`?", en: "Why is the result of `fgetc` stored in an `int`, not a `char`?" }
+    options:
+      - text: { uk: "`int` читається швидше", en: "`int` is read faster" }
+      - text: { uk: "`fgetc` читає по 4 байти за раз", en: "`fgetc` reads 4 bytes at a time" }
+      - text: { uk: "Щоб відрізнити `EOF` від будь-якого байта", en: "To tell `EOF` apart from any byte" }
+        correct: true
+    explain: { uk: "`fgetc` повертає будь-який байт 0–255 або окреме значення `EOF` (зазвичай −1). У `char` усі ці 257 варіантів не вміщаються, і кінець файлу можна сплутати зі звичайним байтом.", en: "`fgetc` returns any byte 0–255 or the separate value `EOF` (usually −1). A `char` cannot hold all 257 options, and the end of file can be mistaken for an ordinary byte." }

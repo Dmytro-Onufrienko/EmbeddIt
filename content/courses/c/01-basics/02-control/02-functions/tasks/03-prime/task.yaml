@@ -1,0 +1,6 @@
+kind: function
+std: { default: c17, allowed: [c11, c17, c23] }
+difficulty: 2
+files: [solution.c]
+tags: [functions, math]
+complexity: { sizes: [16384, 65536, 262144, 1048576, 4194304, 16777216], time: O(√n), memory: O(1) }

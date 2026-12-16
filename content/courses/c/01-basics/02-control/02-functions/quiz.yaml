@@ -1,0 +1,62 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      void add_one(int x) {
+          x++;
+      }
+
+      int main(void) {
+          int a = 5;
+          add_one(a);
+          printf("%d\n", a);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "5"
+        correct: true
+      - text: "6"
+      - text: "0"
+    explain: { uk: "Параметр — копія. `add_one` збільшує свою копію, а змінна `a` у `main` лишається 5. Змінити оригінал можна через вказівник (урок «Вказівники»).", en: "A parameter is a copy. `add_one` increases its own copy, and `a` in `main` stays 5. The original can be changed through a pointer (the \"Pointers\" lesson)." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int twice(int x) {
+          return 2 * x;
+      }
+
+      int main(void) {
+          printf("%d\n", twice(twice(3)) + 1);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "13"
+        correct: true
+      - text: "7"
+      - text: "12"
+    explain: { uk: "Спершу обчислюється внутрішній виклик: `twice(3)` = 6. Потім `twice(6)` = 12, і 12 + 1 = 13.", en: "The inner call is evaluated first: `twice(3)` = 6. Then `twice(6)` = 12, and 12 + 1 = 13." }
+  - kind: single
+    question: { uk: "Навіщо потрібен прототип `int clamp(int x, int lo, int hi);` перед `main`?", en: "Why is the prototype `int clamp(int x, int lo, int hi);` needed before `main`?" }
+    options:
+      - text: { uk: "Він повідомляє компілятору типи параметрів і результату, щоб функцію можна було викликати до її визначення", en: "It tells the compiler the parameter and result types, so the function can be called before its definition" }
+        correct: true
+      - text: { uk: "Він виділяє пам'ять для функції", en: "It allocates memory for the function" }
+      - text: { uk: "Він робить функцію швидшою", en: "It makes the function faster" }
+    explain: { uk: "Компілятор читає файл згори вниз. Прототип — обіцянка: «така функція є, ось її типи». Визначення може бути нижче або в іншому файлі.", en: "The compiler reads the file top to bottom. A prototype is a promise: \"this function exists, here are its types\". The definition can be below or in another file." }
+  - kind: multiple
+    question: { uk: "Що правда про функції в C?", en: "What is true about functions in C?" }
+    options:
+      - text: { uk: "Параметри передаються за значенням (як копії)", en: "Parameters are passed by value (as copies)" }
+        correct: true
+      - text: { uk: "Локальні змінні існують лише під час виклику", en: "Local variables exist only during the call" }
+        correct: true
+      - text: { uk: "Функція, що повертає `int`, має повернути значення на кожному шляху", en: "A function returning `int` must return a value on every path" }
+        correct: true
+      - text: { uk: "Глобальні змінні роблять функцію легшою для перевірки", en: "Global variables make a function easier to test" }
+    explain: { uk: "Функцію, що працює лише з параметрами й результатом, можна перевірити окремо. Глобальні змінні ховають залежності. Без `return` на якомусь шляху виклик поверне сміття — `-Wall` про це попереджає.", en: "A function that works only with its parameters and result can be tested on its own. Global variables hide dependencies. Without a `return` on some path the call returns garbage, and `-Wall` warns about it." }

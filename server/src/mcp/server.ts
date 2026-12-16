@@ -4,7 +4,7 @@
  *
  * - tools: actions the model calls (run, judge, verify);
  * - resources: read-only text the client can attach as context (lessons, task statements, the formats);
- * - prompts: ready-made instructions the user picks (write a lesson, write a task).
+ * - prompts: ready-made instructions the user picks (write a lesson, write a task, practise a task in an IDE).
  */
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -275,6 +275,37 @@ Look at an existing task in the same module first (list_tasks, get_task) and mat
 Write the statement, hints and solution note in English and Ukrainian.
 Add at least one wrong solution per typical mistake, and hidden tests that catch them.
 Then call verify_task on the new slug and fix the task until it returns ok.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "practice_task",
+    {
+      title: "Practise a task in your IDE",
+      description: "Set up a task as a local folder, open it in the editor, and judge the learner's code on request without giving the answer away.",
+      argsSchema: {
+        task: z.string().describe("Task slug, as list_tasks gives it"),
+        dir: z.string().optional().describe("Where to put it; ./practice/<task> when omitted"),
+      },
+    },
+    ({ task, dir }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `I want to solve the task ${task} in my own editor.
+1. Call get_task (in the language I write to you in) and create the folder ${dir ?? `./practice/${task.split("/").at(-1)}`}:
+   README.md with the title and statement, the editable files from "files", the read-only files from "provided",
+   and each visible test as tests/<name>.in and tests/<name>.out. Do not add hints or solutions.
+2. Open the folder in my editor (e.g. \`code <folder>\` for VS Code; ask if you are not sure which editor I use).
+3. When I ask you to check: read the editable files and call judge_solution with mode "run" for the visible tests,
+   or "submit" when I want the full check. Tell me the verdict and which test failed.
+4. Do not write or fix the solution for me. If I am stuck, give the task's hints one at a time, then point at
+   the line that is wrong and explain why, so I fix it myself.`,
           },
         },
       ],

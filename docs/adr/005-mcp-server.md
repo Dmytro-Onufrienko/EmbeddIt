@@ -15,7 +15,7 @@ An MCP server (now `server/src/mcp`, ADR-008), over stdio, with the official `@m
 
 - **Tools:** `list_lessons`, `verify_lesson`, `list_tasks`, `get_task`, `run_code`, `judge_solution`, `verify_task`.
 - **Resources:** `embeddit://lesson-format`, `embeddit://task-format`, each lesson (`embeddit://lessons/<module>/lesson.<locale>.md`) and each task's statement (`embeddit://tasks/<slug>/statement.<locale>.md`), for a client to attach as context.
-- **Prompts:** `write_lesson` and `write_task` (topic, module): write in the format and loop on `verify_lesson` / `verify_task`.
+- **Prompts:** `write_lesson` and `write_task` (topic, module): write in the format and loop on `verify_lesson` / `verify_task`. `practice_task` (task, folder): the task as a local folder opened in the learner's editor, judged with `judge_solution` on request; the agent hints but does not solve.
 - **Same code as the site:** the tools call `loadTask`, `judge` and `verifyTask` with the Node wasm runtime (ADR-004), so a verdict matches the site's.
 - **Same secrecy as the site:** `get_task` returns what a learner sees. Hidden tests report only their verdict. Solutions are never returned.
 - **Scope:** tasks are addressed by slug only, so a call cannot read files outside `content/courses`.

@@ -12,3 +12,4 @@ next-env.d.ts
 client/public/rt/
 test-results/
 playwright-report/
+practice/

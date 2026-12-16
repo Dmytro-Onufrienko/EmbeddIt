@@ -48,10 +48,16 @@ describe("MCP server", () => {
   });
 
   test("prompt write_task asks for a task in the module and a verify_task loop", async () => {
-    expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(["write_lesson", "write_task"]);
+    expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(["write_lesson", "write_task", "practice_task"]);
     const { messages } = await client.getPrompt({ name: "write_task", arguments: { topic: "two pointers", module: "c/01-basics/03-data/01-arrays" } });
     expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("content/courses/c/01-basics/03-data/01-arrays/tasks/") });
     expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("call verify_task") });
+  });
+
+  test("prompt practice_task sets up a folder and judges without solving", async () => {
+    const { messages } = await client.getPrompt({ name: "practice_task", arguments: { task: SAMPLE } });
+    expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("./practice/01-array-sum") });
+    expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("Do not write or fix the solution") });
   });
 
   test("list_tasks has the sample task", async () => {

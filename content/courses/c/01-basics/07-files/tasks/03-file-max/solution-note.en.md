@@ -1,0 +1,1 @@
+The loop condition is the result of reading: `fscanf` returns 1 while a number is read and `EOF` at the end of the file. `feof` becomes true only after a failed attempt, so a loop on it makes one extra step.

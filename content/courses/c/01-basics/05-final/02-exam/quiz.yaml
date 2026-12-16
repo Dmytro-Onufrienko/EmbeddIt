@@ -1,0 +1,206 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d %d %.1f\n", 7 / 2, 7 % 2, 7 / 2.0);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "3.5 1 3.5"
+      - text: "4 1 3.5"
+      - text: "3 1 3.5"
+        correct: true
+    explain: { uk: "Обидва операнди цілі, тому `7 / 2` = 3 (дробова частина відкидається), а `7 % 2` = 1. `7 / 2.0` — ділення з дробовою частиною.", en: "Both operands are integers, so `7 / 2` = 3 (the fraction is dropped) and `7 % 2` = 1. `7 / 2.0` is division with a fraction." }
+  - kind: single
+    question: { uk: "Скільки байтів гарантовано займає `int32_t` з `<stdint.h>`?", en: "How many bytes does `int32_t` from `<stdint.h>` take for sure?" }
+    options:
+      - text: { uk: "Залежить від платформи", en: "Depends on the platform" }
+      - text: "4"
+        correct: true
+      - text: "2"
+      - text: "8"
+    explain: { uk: "Типи точного розміру мають ширину в назві: 32 біти — 4 байти на будь-якій платформі. Розмір звичайного `int` залежить від платформи.", en: "Exact-width types carry their width in the name: 32 bits is 4 bytes on any platform. The size of a plain `int` depends on the platform." }
+  - kind: single
+    question: { uk: "Навіщо читати попередження компілятора, якщо програма й так зібралася?", en: "Why read compiler warnings if the program built anyway?" }
+    options:
+      - text: { uk: "Попередження — це лише стиль, на роботу вони не впливають", en: "Warnings are just style and never affect behaviour" }
+      - text: { uk: "Вони часто вказують на справжні помилки в логіці", en: "They often point to real bugs in the logic" }
+        correct: true
+      - text: { uk: "Без них програма працює повільніше", en: "Without them the program runs slower" }
+    explain: { uk: "Попередження часто вказують на справжню помилку: неініціалізовану змінну, `=` замість `==`, невідповідний формат `printf`. Програма збереться, але працюватиме неправильно.", en: "Warnings often point to a real bug: an uninitialised variable, `=` instead of `==`, a mismatched `printf` format. The program builds but works wrong." }
+  - kind: single
+    question: { uk: "Що має повернути функція порівняння для `qsort`, коли перший елемент менший за другий (сортування за зростанням)?", en: "What must a `qsort` comparison function return when the first element is less than the second (ascending sort)?" }
+    options:
+      - text: "`true`"
+      - text: { uk: "Від'ємне число", en: "A negative number" }
+        correct: true
+      - text: "0"
+      - text: { uk: "Додатне число", en: "A positive number" }
+    explain: { uk: "Від'ємне число: «перший іде раніше». Нуль — рівні, додатне — перший іде пізніше. Надійно це дає `(x > y) - (x < y)`.", en: "A negative number: \"the first goes earlier\". Zero means equal, positive means the first goes later. `(x > y) - (x < y)` gives this reliably." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int mode = 2;
+          switch (mode) {
+          case 1: printf("A");
+          case 2: printf("B");
+          case 3: printf("C");
+          default: printf("D");
+          }
+          printf("\n");
+          return 0;
+      }
+    run: true
+    options:
+      - text: "BCD"
+        correct: true
+      - text: "B"
+      - text: "BD"
+    explain: { uk: "У `switch` без `break` виконання «провалюється» в наступні гілки: після `case 2` виконуються й `case 3`, і `default`.", en: "In a `switch` without `break`, execution falls through into the next branches: after `case 2` both `case 3` and `default` run." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      void bump(int v) {
+          v = v + 1;
+      }
+
+      int main(void) {
+          int x = 5;
+          bump(x);
+          printf("%d\n", x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "6"
+      - text: "5"
+        correct: true
+    explain: { uk: "Параметри передаються за значенням: `bump` змінює власну копію, а `x` у `main` лишається 5. Щоб змінити змінну, передають її адресу.", en: "Parameters are passed by value: `bump` changes its own copy, and `x` in `main` stays 5. To change a variable, you pass its address." }
+  - kind: single
+    question: { uk: "Масив оголошено як `int a[5];`. Який останній допустимий індекс?", en: "An array is declared as `int a[5];`. What is the last valid index?" }
+    options:
+      - text: "5"
+      - text: "6"
+      - text: "4"
+        correct: true
+    explain: { uk: "Індекси починаються з 0, тож для 5 елементів це 0…4. `a[5]` — вихід за межі масиву, невизначена поведінка.", en: "Indices start at 0, so for 5 elements they are 0…4. `a[5]` is out of bounds, undefined behaviour." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          char name[16] = "radar";
+          printf("%zu %zu\n", strlen(name), sizeof name);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "5 16"
+        correct: true
+      - text: "6 16"
+      - text: "5 6"
+    explain: { uk: "`strlen` рахує символи до `'\\0'`, не враховуючи його: 5. `sizeof` масиву — 16 байтів, як оголошено.", en: "`strlen` counts the characters before `'\\0'` without it: 5. `sizeof` of the array is 16 bytes, as declared." }
+  - kind: single
+    question: { uk: "Як правильно порівняти два рядки `a` і `b` на рівність?", en: "How do you correctly compare two strings `a` and `b` for equality?" }
+    options:
+      - text: "`strcmp(a, b) == 1`"
+      - text: "`strcmp(a, b) == 0`"
+        correct: true
+      - text: "`a == b`"
+    explain: { uk: "`a == b` порівнює адреси, а не вміст. `strcmp` порівнює символи й повертає 0, коли рядки однакові.", en: "`a == b` compares addresses, not contents. `strcmp` compares the characters and returns 0 when the strings are equal." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      void set_min(int a, int b, int *out) {
+          *out = a < b ? a : b;
+      }
+
+      int main(void) {
+          int lo = 0;
+          set_min(8, 3, &lo);
+          printf("%d\n", lo);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "0"
+      - text: "8"
+      - text: "3"
+        correct: true
+    explain: { uk: "`set_min` отримала адресу `lo` і записала значення через вказівник — так функція повертає кілька результатів.", en: "`set_min` got the address of `lo` and wrote the value through the pointer — that is how a function returns several results." }
+  - kind: single
+    question: { uk: "Чим `union` відрізняється від `struct`?", en: "How is a `union` different from a `struct`?" }
+    options:
+      - text: { uk: "Усі поля `union` займають ту саму пам'ять", en: "All fields of a `union` share the same memory" }
+        correct: true
+      - text: { uk: "`union` не може містити масивів", en: "A `union` cannot contain arrays" }
+      - text: { uk: "`union` — те саме, що `struct` з `typedef`", en: "A `union` is the same as a `struct` with `typedef`" }
+    explain: { uk: "Поля `struct` лежать одне за одним, кожне — у своїй пам'яті. Поля `union` займають ту саму пам'ять, тож одне значення можна побачити, наприклад, як байти.", en: "The fields of a `struct` lie one after another, each in its own memory. The fields of a `union` share the same memory, so one value can be seen, for example, as bytes." }
+  - kind: single
+    question: { uk: "Чим небезпечний рядок `p = realloc(p, 2 * n * sizeof *p);`?", en: "What is dangerous about the line `p = realloc(p, 2 * n * sizeof *p);`?" }
+    options:
+      - text: { uk: "`realloc` не можна викликати для пам'яті з `malloc`", en: "`realloc` cannot be called on memory from `malloc`" }
+      - text: { uk: "Якщо `realloc` поверне `NULL`, адреса старої ділянки втрачена", en: "If `realloc` returns `NULL`, the address of the old block is lost" }
+        correct: true
+      - text: { uk: "`realloc` завжди стирає старі дані", en: "`realloc` always erases the old data" }
+    explain: { uk: "Якщо `realloc` не зможе виділити пам'ять, він поверне `NULL`, а стара ділянка лишиться дійсною. Після такого присвоєння її адреса втрачена — це витік. Результат пишуть у тимчасову змінну.", en: "If `realloc` cannot allocate memory, it returns `NULL` and the old block stays valid. After such an assignment its address is lost — a leak. The result goes into a temporary variable." }
+  - kind: single
+    question: { uk: "Що повертає `fopen`, якщо файл відкрити не вдалося?", en: "What does `fopen` return when the file cannot be opened?" }
+    options:
+      - text: "EOF"
+      - text: "-1"
+      - text: "0"
+      - text: "NULL"
+        correct: true
+    explain: { uk: "`NULL`. Тому результат `fopen` перевіряють завжди, до першого `fprintf` чи `fscanf`.", en: "`NULL`. That is why the result of `fopen` is always checked, before the first `fprintf` or `fscanf`." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      #define DOUBLE(x) x + x
+
+      int main(void) {
+          printf("%d\n", 3 * DOUBLE(2));
+          return 0;
+      }
+    run: true
+    options:
+      - text: "8"
+        correct: true
+      - text: "12"
+      - text: "10"
+    explain: { uk: "Макрос підставляється як текст: `3 * DOUBLE(2)` стає `3 * 2 + 2`, тобто 8. З дужками `((x) + (x))` було б 12.", en: "A macro is substituted as text: `3 * DOUBLE(2)` becomes `3 * 2 + 2`, that is 8. With the parentheses `((x) + (x))` it would be 12." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          unsigned x = 0x0f;
+          x |= 1u << 6;
+          x &= ~(1u << 0);
+          printf("0x%02x\n", x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "0x4f"
+      - text: "0x0e"
+      - text: "0x8e"
+      - text: "0x4e"
+        correct: true
+    explain: { uk: "`0x0f | (1u << 6)` = `0x4f`: встановлено біт 6. Потім `& ~(1u << 0)` скидає біт 0: `0x4e`.", en: "`0x0f | (1u << 6)` = `0x4f`: bit 6 is set. Then `& ~(1u << 0)` clears bit 0: `0x4e`." }

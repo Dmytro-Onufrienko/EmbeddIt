@@ -1,0 +1,1 @@
+A helper function makes `lcm` a one-liner, and each can be checked on its own. `static` keeps `gcd` inside the file. The order "divide first, then multiply in a wide type" protects against overflow: a / GCD is an integer, and its product with b is at most 10¹⁸.

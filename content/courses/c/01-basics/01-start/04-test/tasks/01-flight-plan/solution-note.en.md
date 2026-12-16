@@ -1,0 +1,1 @@
+One task, two kinds of division. The time needs integer division with a remainder, the speed needs real division: `v * 18 / 5` in integers would give 25 instead of 25.2. The choice of type decides whether the fraction disappears.

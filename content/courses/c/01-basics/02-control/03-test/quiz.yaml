@@ -1,0 +1,145 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int s = 0;
+          for (int i = 1; i <= 4; i++)
+              s += i * i;
+          printf("%d\n", s);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "30"
+        correct: true
+      - text: "14"
+      - text: "10"
+    explain: { uk: "Цикл проходить i = 1, 2, 3, 4 (умова `<=` включає 4): 1 + 4 + 9 + 16 = 30.", en: "The loop goes through i = 1, 2, 3, 4 (the condition `<=` includes 4): 1 + 4 + 9 + 16 = 30." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int n = 100, steps = 0;
+          while (n > 1) {
+              n /= 2;
+              steps++;
+          }
+          printf("%d\n", steps);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "6"
+        correct: true
+      - text: "7"
+      - text: "50"
+    explain: { uk: "100 → 50 → 25 → 12 → 6 → 3 → 1: шість ділень. На 1 умова `n > 1` хибна, і цикл зупиняється.", en: "100 → 50 → 25 → 12 → 6 → 3 → 1: six divisions. At 1 the condition `n > 1` is false and the loop stops." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int m = 2;
+          switch (m) {
+          case 1: printf("1");
+          case 2: printf("2");
+          case 3: printf("3"); break;
+          default: printf("D");
+          }
+          printf("\n");
+          return 0;
+      }
+    run: true
+    options:
+      - text: "23"
+        correct: true
+      - text: "2"
+      - text: "23D"
+    explain: { uk: "`switch` стрибає на `case 2` і виконує код донизу, доки не зустріне `break` у `case 3`.", en: "`switch` jumps to `case 2` and runs the code downward until it meets the `break` in `case 3`." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int limit(int x) {
+          if (x > 100) return 100;
+          return x;
+      }
+
+      int main(void) {
+          int speed = 140;
+          limit(speed);
+          printf("%d %d\n", speed, limit(speed));
+          return 0;
+      }
+    run: true
+    options:
+      - text: "140 100"
+        correct: true
+      - text: "100 100"
+      - text: "140 140"
+    explain: { uk: "Перший виклик повертає 100, але результат ніде не збережено, а `speed` — оригінал, якого функція не змінює. Другий виклик друкує повернене значення.", en: "The first call returns 100, but the result is not stored anywhere, and `speed` is the original the function does not change. The second call prints the returned value." }
+  - kind: single
+    question: { uk: "Чим `do { … } while (умова);` відрізняється від `while (умова) { … }`?", en: "How is `do { … } while (condition);` different from `while (condition) { … }`?" }
+    options:
+      - text: { uk: "Тіло `do … while` виконується хоча б раз", en: "The body of `do … while` runs at least once" }
+        correct: true
+      - text: { uk: "`do … while` не можна перервати `break`", en: "`do … while` cannot be interrupted by `break`" }
+      - text: { uk: "Нічим", en: "No difference" }
+    explain: { uk: "`do … while` перевіряє умову після тіла. Це зручно, коли значення спершу треба прочитати, а потім перевірити.", en: "`do … while` checks the condition after the body. That is handy when a value must be read first and checked afterwards." }
+  - kind: multiple
+    question: { uk: "Що правда про функції?", en: "What is true about functions?" }
+    options:
+      - text: { uk: "Функцію треба оголосити до першого виклику", en: "A function must be declared before its first call" }
+        correct: true
+      - text: { uk: "`return` завершує функцію одразу", en: "`return` ends the function immediately" }
+        correct: true
+      - text: { uk: "Функція може змінити змінну того, хто викликав, через звичайний параметр `int`", en: "A function can change the caller's variable through a plain `int` parameter" }
+      - text: { uk: "Функція з типом `void` має повертати значення", en: "A `void` function must return a value" }
+    explain: { uk: "Параметр `int` — копія, тож змінити оригінал через нього не можна. `void` означає, що функція нічого не повертає.", en: "An `int` parameter is a copy, so the original cannot be changed through it. `void` means the function returns nothing." }
+  - kind: single
+    question: { uk: "(Повторення) Що надрукує `printf(\"%d\\n\", 7 / 2 * 2);`?", en: "(Review) What does `printf(\"%d\\n\", 7 / 2 * 2);` print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", 7 / 2 * 2);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "6"
+        correct: true
+      - text: "7"
+      - text: "7.0"
+    explain: { uk: "7 / 2 = 3 (ціле ділення відкидає дріб), потім 3 · 2 = 6. Ділення і множення не «скасовують» одне одного в цілих числах.", en: "7 / 2 = 3 (integer division drops the fraction), then 3 · 2 = 6. Division and multiplication do not cancel out in integers." }
+  - kind: single
+    question: { uk: "(Повторення) `int16_t` вміщає значення від −32768 до 32767. Яку суму можна зберегти без переповнення?", en: "(Review) `int16_t` holds values from −32768 to 32767. Which sum can be stored without overflow?" }
+    options:
+      - text: "30000 + 2767"
+        correct: true
+      - text: "30000 + 2768"
+      - text: "−30000 − 2769"
+    explain: { uk: "30000 + 2767 = 32767 — рівно максимум. 32768 і −32769 уже виходять за межі, а знакове переповнення — невизначена поведінка.", en: "30000 + 2767 = 32767, exactly the maximum. 32768 and −32769 are already outside, and signed overflow is undefined behaviour." }
+  - kind: single
+    question: { uk: "(Повторення) Що надрукує `printf(\"%d\\n\", -7 % 3);`?", en: "(Review) What does `printf(\"%d\\n\", -7 % 3);` print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", -7 % 3);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "-1"
+        correct: true
+      - text: "1"
+      - text: "-2"
+    explain: { uk: "Остача в C має знак діленого: −7 = (−2) · 3 + (−1). Тому перевірку парності пишуть `x % 2 != 0`, а не `x % 2 == 1`.", en: "In C the remainder has the sign of the dividend: −7 = (−2) · 3 + (−1). That is why an oddness check is written `x % 2 != 0`, not `x % 2 == 1`." }

@@ -1,0 +1,158 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int sq[5] = { 0 };
+          for (int i = 0; i < 5; i++)
+              sq[i] = i * i;
+          printf("%d %d\n", sq[2], sq[4]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "4 16"
+        correct: true
+      - text: "9 25"
+      - text: "4 0"
+    explain: { uk: "Індекси 0…4, тож `sq[2]` = 2 · 2 = 4, а `sq[4]` = 4 · 4 = 16 — останній елемент.", en: "Indices are 0…4, so `sq[2]` = 2 · 2 = 4 and `sq[4]` = 4 · 4 = 16, the last element." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <string.h>
+
+      int main(void) {
+          char msg[] = "radio\0link";
+          printf("%zu\n", strlen(msg));
+          return 0;
+      }
+    run: true
+    options:
+      - text: "5"
+        correct: true
+      - text: "10"
+      - text: "11"
+    explain: { uk: "`strlen` рахує символи до першого `'\\0'`. Усе після нього для функцій `<string.h>` не існує, хоч і лежить у масиві.", en: "`strlen` counts characters up to the first `'\\0'`. Everything after it does not exist for `<string.h>` functions, even though it is in the array." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      void bump(int *p) {
+          (*p)++;
+      }
+
+      int main(void) {
+          int hits = 9;
+          bump(&hits);
+          bump(&hits);
+          printf("%d\n", hits);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "11"
+        correct: true
+      - text: "9"
+      - text: "10"
+    explain: { uk: "Функція отримує адресу `hits` і збільшує саму змінну. Два виклики — +2. Дужки в `(*p)++` важливі: `*p++` зсунув би вказівник.", en: "The function gets the address of `hits` and increases the variable itself. Two calls, +2. The parentheses in `(*p)++` matter: `*p++` would move the pointer." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      typedef struct {
+          char name[8];
+          int battery;
+      } Drone;
+
+      void drain(Drone d) {
+          d.battery = 0;
+      }
+
+      int main(void) {
+          Drone d = { "Kruk", 80 };
+          drain(d);
+          printf("%s %d\n", d.name, d.battery);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "Kruk 80"
+        correct: true
+      - text: "Kruk 0"
+      - text: "Kruk"
+    explain: { uk: "Структура передається за значенням: `drain` змінює копію. Щоб змінити оригінал, передають вказівник: `void drain(Drone *d) { d->battery = 0; }`.", en: "A structure is passed by value: `drain` changes a copy. To change the original, pass a pointer: `void drain(Drone *d) { d->battery = 0; }`." }
+  - kind: single
+    question: { uk: "Усередині функції `void f(int a[])` вираз `sizeof a` дає…", en: "Inside a function `void f(int a[])` the expression `sizeof a` gives…" }
+    options:
+      - text: { uk: "розмір вказівника", en: "the size of a pointer" }
+        correct: true
+      - text: { uk: "розмір усього масиву", en: "the size of the whole array" }
+      - text: { uk: "кількість елементів", en: "the number of elements" }
+    explain: { uk: "Параметр-масив — насправді вказівник. Тому довжину масиву передають окремим параметром.", en: "An array parameter is really a pointer. That is why the array's length is passed as a separate parameter." }
+  - kind: single
+    question: { uk: "Чим небезпечний `strcpy(name, input)` для `char name[8]`?", en: "What is dangerous about `strcpy(name, input)` for `char name[8]`?" }
+    options:
+      - text: { uk: "Довгий `input` запише байти за межі масиву", en: "A long `input` writes bytes past the end of the array" }
+        correct: true
+      - text: { uk: "Він не ставить `'\\0'` у кінці", en: "It does not put `'\\0'` at the end" }
+      - text: { uk: "Він працює лише з літерами", en: "It works only with letters" }
+    explain: { uk: "`strcpy` не знає розміру приймача. Безпечніше `snprintf(name, sizeof name, \"%s\", input)`: він обріже рядок і поставить нуль.", en: "`strcpy` does not know the destination size. `snprintf(name, sizeof name, \"%s\", input)` is safer: it cuts the string and adds the zero." }
+  - kind: multiple
+    question: { uk: "Нехай `int a[5]; int *p = a;`. Що правда?", en: "Let `int a[5]; int *p = a;`. What is true?" }
+    options:
+      - text: { uk: "`p[2]` — те саме, що `*(p + 2)`", en: "`p[2]` is the same as `*(p + 2)`" }
+        correct: true
+      - text: { uk: "`p` вказує на `a[0]`", en: "`p` points to `a[0]`" }
+        correct: true
+      - text: { uk: "`p + 1` вказує на наступний байт", en: "`p + 1` points to the next byte" }
+    explain: { uk: "Ім'я масиву перетворюється на вказівник на перший елемент. Арифметика вказівників рахує в елементах: `p + 1` — це наступний `int`, на 4 байти далі.", en: "The array name turns into a pointer to the first element. Pointer arithmetic counts in elements: `p + 1` is the next `int`, 4 bytes further." }
+  - kind: single
+    question: { uk: "(Повторення) Що надрукує програма?", en: "(Review) What does the program print?" }
+    code: |
+      #include <stdio.h>
+
+      int absval(int x) {
+          if (x < 0) return -x;
+          return x;
+      }
+
+      int main(void) {
+          printf("%d\n", absval(-8) + absval(3));
+          return 0;
+      }
+    run: true
+    options:
+      - text: "11"
+        correct: true
+      - text: "-5"
+      - text: "5"
+    explain: { uk: "`absval(-8)` = 8, `absval(3)` = 3, сума 11. Перший `return`, що виконався, одразу завершує функцію.", en: "`absval(-8)` = 8, `absval(3)` = 3, the sum is 11. The first `return` that runs ends the function at once." }
+  - kind: single
+    question: { uk: "(Повторення) Що не так у циклі `for (int i = 0; i <= n; i++) sum += a[i];` для масиву з n елементів?", en: "(Review) What is wrong with the loop `for (int i = 0; i <= n; i++) sum += a[i];` for an array of n elements?" }
+    options:
+      - text: { uk: "Останній крок читає `a[n]` — за межами масиву", en: "The last step reads `a[n]`, outside the array" }
+        correct: true
+      - text: { uk: "Пропускає перший елемент", en: "It skips the first element" }
+      - text: { uk: "Нічого", en: "Nothing" }
+    explain: { uk: "Індекси масиву — 0…n−1, тож умова має бути `i < n`. Помилка «на одиницю» — одна з найчастіших у циклах.", en: "Array indices are 0…n−1, so the condition must be `i < n`. An off-by-one error is one of the most common loop bugs." }
+  - kind: single
+    question: { uk: "(Повторення) Що надрукує `printf(\"%d\\n\", 10 / 4 + 10 % 4);`?", en: "(Review) What does `printf(\"%d\\n\", 10 / 4 + 10 % 4);` print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", 10 / 4 + 10 % 4);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "4"
+        correct: true
+      - text: "2"
+      - text: "4.5"
+    explain: { uk: "10 / 4 = 2 (ціле ділення), 10 % 4 = 2 (остача), разом 4.", en: "10 / 4 = 2 (integer division), 10 % 4 = 2 (remainder), 4 in total." }

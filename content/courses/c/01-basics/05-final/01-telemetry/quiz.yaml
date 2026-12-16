@@ -1,0 +1,50 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      static int cmp(const void *a, const void *b) {
+          int x = *(const int *)a, y = *(const int *)b;
+          return (x < y) - (x > y);
+      }
+
+      int main(void) {
+          int v[] = { 4, 9, 1, 7 };
+          qsort(v, 4, sizeof v[0], cmp);
+          for (int i = 0; i < 4; i++) printf(i ? " %d" : "%d", v[i]);
+          printf("\n");
+          return 0;
+      }
+    run: true
+    options:
+      - text: "1 4 7 9"
+      - text: "4 9 1 7"
+      - text: "9 7 4 1"
+        correct: true
+    explain: { uk: "Функція порівняння повертає додатне число, коли `x` менше за `y`, тобто сортує за спаданням.", en: "The comparison function returns a positive number when `x` is less than `y`, so it sorts in descending order." }
+  - kind: single
+    question: { uk: "Чим погане порівняння `return x->id - y->id;`?", en: "What is wrong with the comparison `return x->id - y->id;`?" }
+    options:
+      - text: { uk: "Віднімання може переповнити `int`", en: "The subtraction can overflow `int`" }
+        correct: true
+      - text: { uk: "`qsort` чекає лише 0 або 1", en: "`qsort` expects only 0 or 1" }
+      - text: { uk: "Воно сортує за спаданням", en: "It sorts in descending order" }
+    explain: { uk: "Різниця великих чисел різних знаків переповнює `int` — це невизначена поведінка, і знак результату може стати хибним. `(x > y) - (x < y)` дає −1, 0 або 1 без переповнення.", en: "The difference of large numbers of different signs overflows `int` — undefined behaviour, and the sign of the result can be wrong. `(x > y) - (x < y)` gives −1, 0 or 1 without overflow." }
+  - kind: single
+    question: { uk: "Що означає `static` перед функцією у файлі `.c`?", en: "What does `static` before a function in a `.c` file mean?" }
+    options:
+      - text: { uk: "Змінні функції зберігають значення між викликами", en: "The function's variables keep their values between calls" }
+      - text: { uk: "Функція видима лише в цьому файлі", en: "The function is visible only in this file" }
+        correct: true
+      - text: { uk: "Функція виконується лише один раз", en: "The function runs only once" }
+    explain: { uk: "Функція видима лише всередині цього файлу. Так допоміжні функції не конфліктують з однаковими іменами в інших файлах.", en: "The function is visible only inside this file. That way helper functions do not clash with the same names in other files." }
+  - kind: single
+    question: { uk: "Який третій аргумент `qsort` для масиву структур `Reading r[n]`?", en: "What is the third argument of `qsort` for an array of structures `Reading r[n]`?" }
+    options:
+      - text: "`sizeof r`"
+      - text: "`n`"
+      - text: "`sizeof r[0]`"
+        correct: true
+    explain: { uk: "Третій аргумент — розмір одного елемента. `sizeof r` дав би розмір усього масиву, і `qsort` переставляв би неправильні шматки пам'яті.", en: "The third argument is the size of one element. `sizeof r` would give the size of the whole array, and `qsort` would move the wrong pieces of memory." }

@@ -1,0 +1,1 @@
+This is the simplest state machine: the reaction to an input depends on the current state. Hysteresis is used in thermostats, charge controllers and signal-level detectors: with a single threshold, noise around the limit would switch the device on and off dozens of times a second.

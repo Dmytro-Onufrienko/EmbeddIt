@@ -1,0 +1,64 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          unsigned x = 0x0f;
+          x |= 1u << 6;
+          x &= ~(1u << 0);
+          printf("0x%02x\n", x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "0x4f"
+      - text: "0x0e"
+      - text: "0x8e"
+      - text: "0x4e"
+        correct: true
+    explain: { uk: "`0x0f | (1u << 6)` = `0x4f`: встановлено біт 6. Потім `& ~(1u << 0)` скидає біт 0: `0x4e`.", en: "`0x0f | (1u << 6)` = `0x4f`: bit 6 is set. Then `& ~(1u << 0)` clears bit 0: `0x4e`." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          unsigned reg = 0xB4;
+          printf("%u\n", (reg >> 4) & 0xFu);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "11"
+        correct: true
+      - text: "180"
+      - text: "4"
+    explain: { uk: "Зсув на 4 праворуч переносить старшу половину байта `0xB4` вниз: `0xB`. Маска `0xF` лишає 4 біти — 11 у десятковому.", en: "Shifting right by 4 moves the upper half of the byte `0xB4` down: `0xB`. The mask `0xF` keeps 4 bits — 11 in decimal." }
+  - kind: single
+    question: { uk: "Як компілятор розуміє умову `if (x & MASK == 0)`?", en: "How does the compiler read the condition `if (x & MASK == 0)`?" }
+    options:
+      - text: { uk: "Як помилку компіляції", en: "As a compile error" }
+      - text: "`x & (MASK == 0)`"
+        correct: true
+      - text: "`(x & MASK) == 0`"
+    explain: { uk: "`==` має вищий пріоритет, ніж `&`, тож виходить `x & (MASK == 0)` — майже завжди `x & 0`, тобто 0. Пиши `(x & MASK) == 0`.", en: "`==` binds tighter than `&`, so it becomes `x & (MASK == 0)` — almost always `x & 0`, that is 0. Write `(x & MASK) == 0`." }
+  - kind: multiple
+    question: { uk: "Які рядки встановлюють біт 2 у `x`, не змінюючи інших бітів?", en: "Which lines set bit 2 of `x` without changing the other bits?" }
+    options:
+      - text: "`x ^= 1u << 2;`"
+      - text: "`x |= 1u << 2;`"
+        correct: true
+      - text: "`x |= 4u;`"
+        correct: true
+      - text: "`x = 1u << 2;`"
+    explain: { uk: "`|=` з маскою `1u << 2` (тобто 4) лише додає одиницю. `x = 4` стирає інші біти, а `^=` перемикає: якщо біт уже був 1, він стане 0.", en: "`|=` with the mask `1u << 2` (that is 4) only adds a one. `x = 4` wipes the other bits, and `^=` toggles: if the bit was already 1, it becomes 0." }
+  - kind: single
+    question: { uk: "Чому замість `1 << 31` пишуть `1u << 31`?", en: "Why write `1u << 31` instead of `1 << 31`?" }
+    options:
+      - text: { uk: "`1 << 31` для `int` — невизначена поведінка", en: "`1 << 31` on an `int` is undefined behaviour" }
+        correct: true
+      - text: { uk: "`1u << 31` працює швидше", en: "`1u << 31` runs faster" }
+      - text: { uk: "Різниці немає", en: "There is no difference" }
+    explain: { uk: "`1` — знаковий `int`, і зсув одиниці в знаковий біт — невизначена поведінка. `1u` беззнакове, для нього такий зсув визначений.", en: "`1` is a signed `int`, and shifting a one into the sign bit is undefined behaviour. `1u` is unsigned, and the shift is well defined for it." }

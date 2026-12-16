@@ -1,0 +1,1 @@
+A shift loop until the number is zero: as many steps as binary digits, that is O(log x). The trick `x &= x - 1` takes as many steps as there are ones; Cortex-M4 and newer have hardware instructions too.

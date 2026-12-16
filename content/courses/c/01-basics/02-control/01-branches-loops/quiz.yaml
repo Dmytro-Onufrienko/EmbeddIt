@@ -1,0 +1,84 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int mode = 1;
+          switch (mode) {
+          case 1: printf("A");
+          case 2: printf("B"); break;
+          default: printf("C");
+          }
+          printf("\n");
+          return 0;
+      }
+    run: true
+    options:
+      - text: "AB"
+        correct: true
+      - text: "A"
+      - text: "ABC"
+    explain: { uk: "Після `case 1` немає `break`, тож виконання «провалюється» в `case 2` і зупиняється на його `break`. До `default` справа не доходить.", en: "There is no `break` after `case 1`, so execution falls through into `case 2` and stops at its `break`. `default` is never reached." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int sum = 0;
+          for (int i = 0; i < 10; i++) {
+              if (i % 3 == 0) continue;
+              if (i == 7) break;
+              sum += i;
+          }
+          printf("%d\n", sum);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "12"
+        correct: true
+      - text: "19"
+      - text: "45"
+    explain: { uk: "`continue` пропускає 0, 3 і 6, а на 7 `break` завершує цикл. Додаються лише 1, 2, 4 і 5: разом 12.", en: "`continue` skips 0, 3 and 6, and at 7 `break` ends the loop. Only 1, 2, 4 and 5 are added: 12 in total." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int count = 0;
+          do {
+              count++;
+          } while (count > 5);
+          printf("%d\n", count);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "1"
+        correct: true
+      - text: "0"
+      - text: "6"
+    explain: { uk: "`do … while` спершу виконує тіло, а вже потім перевіряє умову. Тіло виконалось один раз, `1 > 5` — хиба, цикл завершився.", en: "`do … while` runs the body first and checks the condition afterwards. The body ran once, `1 > 5` is false, the loop ended." }
+  - kind: single
+    question: { uk: "Чому цикл `for (unsigned i = 10; i >= 0; i--)` ніколи не завершується?", en: "Why does the loop `for (unsigned i = 10; i >= 0; i--)` never end?" }
+    options:
+      - text: { uk: "Беззнакове `i` завжди ≥ 0: після 0 воно загортається до найбільшого значення", en: "An unsigned `i` is always ≥ 0: after 0 it wraps to the largest value" }
+        correct: true
+      - text: { uk: "Бо `i--` не змінює `i`", en: "Because `i--` does not change `i`" }
+      - text: { uk: "Бо в `for` не можна зменшувати лічильник", en: "Because a `for` counter cannot be decreased" }
+    explain: { uk: "Умова `i >= 0` для беззнакового типу завжди істинна. Для зворотного відліку беруть знаковий лічильник або умову `i > 0` зі зсувом.", en: "The condition `i >= 0` is always true for an unsigned type. For a countdown use a signed counter, or the condition `i > 0` with an offset." }
+  - kind: multiple
+    question: { uk: "Що правда?", en: "What is true?" }
+    options:
+      - text: { uk: "`break` виходить із найближчого циклу", en: "`break` leaves the nearest loop" }
+        correct: true
+      - text: { uk: "`continue` переходить до наступного кроку циклу", en: "`continue` goes to the next step of the loop" }
+        correct: true
+      - text: { uk: "`if (x > 0);` з крапкою з комою має порожнє тіло", en: "`if (x > 0);` with a semicolon has an empty body" }
+        correct: true
+      - text: { uk: "`while` завжди виконує тіло хоча б раз", en: "`while` always runs its body at least once" }
+    explain: { uk: "Хоча б раз тіло виконує лише `do … while`; `while` перевіряє умову до першого кроку. Зайва `;` після `if` чи `for` — тиха помилка: блок у фігурних дужках виконується завжди.", en: "Only `do … while` runs its body at least once; `while` checks the condition before the first step. A stray `;` after `if` or `for` is a silent bug: the braced block then always runs." }

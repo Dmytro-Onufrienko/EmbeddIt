@@ -17,7 +17,8 @@ export type TaskPage = TaskSummary & {
 };
 
 export type ModuleOutline = { slug: string; title: string; lesson: { title: string; summary: string } | null; tasks: TaskSummary[] };
-export type CourseOutline = { slug: string; title: string; summary: string; levels: { slug: string; title: string; modules: ModuleOutline[] }[] };
+type Titled = { slug: string; title: string };
+export type CourseOutline = Titled & { summary: string; levels: (Titled & { sections: (Titled & { modules: ModuleOutline[] })[] })[] };
 
 export type QuizQuestion = { kind: "single" | "multiple"; question: string; code?: string; options: string[] };
 export type LessonPage = { slug: string; title: string; summary: string; module: string; content: string; quiz: QuizQuestion[]; tasks: TaskSummary[] };

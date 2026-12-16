@@ -9,11 +9,11 @@ import { TasksService } from "../tasks/tasks.service.ts";
 import { SubmissionsService } from "./submissions.service.ts";
 
 const TIMEOUT = 300_000;
-const SUM = "c/01-basics/01-arrays/01-array-sum";
-const STACK = "c/01-basics/05-structs/01-stack";
+const SUM = "c/01-basics/03-data/01-arrays/01-array-sum";
+const STACK = "c/01-basics/03-data/05-structs/01-stack";
 const source = (slug: string, file: string) => {
-  const [course, level, module, task] = slug.split("/");
-  return readFileSync(join(COURSES, course!, level!, module!, "tasks", task!, file), "utf8");
+  const path = slug.split("/");
+  return readFileSync(join(COURSES, ...path.slice(0, 4), "tasks", path[4]!, file), "utf8");
 };
 
 const pool = new RuntimePool([createNodeWasmRuntime()]);
@@ -56,7 +56,7 @@ describe("verdicts on hidden tests, judged on the server", () => {
 describe("refused submissions", () => {
   const files = { "solution.c": "" };
   test("a malformed slug is 400", () => expect(status(service.judge({ task: "../../etc/passwd/x", files }))).resolves.toBe(400));
-  test("an unknown task is 404", () => expect(status(service.judge({ task: "c/01-basics/01-arrays/99-none", files }))).resolves.toBe(404));
+  test("an unknown task is 404", () => expect(status(service.judge({ task: "c/01-basics/03-data/01-arrays/99-none", files }))).resolves.toBe(404));
   test("a std the task does not allow is 400", () => expect(status(service.judge({ task: SUM, files, std: "c89" }))).resolves.toBe(400));
   test("a file the learner cannot edit is 400", () => expect(status(service.judge({ task: SUM, files: { "harness.c": "" } }))).resolves.toBe(400));
   test("all judges busy is 503", () => expect(status(new SubmissionsService(new RuntimePool([]), new TasksService()).judge({ task: SUM, files }))).resolves.toBe(503));

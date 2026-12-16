@@ -11,7 +11,7 @@ export class TasksController {
     return this.tasks.summaries(locale(lang));
   }
 
-  /** GET /tasks/c/01-basics/01-arrays/01-array-sum?lang=uk */
+  /** GET /tasks/c/01-basics/03-data/01-arrays/01-array-sum?lang=uk */
   @Get("*slug")
   page(@Param("slug") slug: string[] | string, @Query("lang") lang: unknown): Promise<TaskPage> {
     return this.tasks.page(Array.isArray(slug) ? slug.join("/") : slug, locale(lang));

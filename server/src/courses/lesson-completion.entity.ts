@@ -6,7 +6,7 @@ export class LessonCompletion {
   @PrimaryColumn({ name: "user_id", type: "uuid" })
   userId!: string;
 
-  /** <course>/<level>/<module> */
+  /** <course>/<level>/<section>/<module> */
   @PrimaryColumn({ type: "varchar", length: 200 })
   lesson!: string;
 

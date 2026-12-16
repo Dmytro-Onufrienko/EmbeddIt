@@ -8,7 +8,7 @@ import { loadTask, TaskError } from "./task.ts";
 import { verifyTask } from "./verify.ts";
 
 const TIMEOUT = 600_000;
-const SAMPLE = join(COURSES, "c", "01-basics", "01-arrays", "tasks", "01-array-sum");
+const SAMPLE = join(COURSES, "c", "01-basics", "03-data", "01-arrays", "tasks", "01-array-sum");
 const taskDirs = () => taskSlugs().map(taskDir);
 
 describe("content", () => {

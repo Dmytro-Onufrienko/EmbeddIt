@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { locale, TasksService } from "./tasks.service.ts";
 
 const tasks = new TasksService();
-const SUM = "c/01-basics/01-arrays/01-array-sum";
+const SUM = "c/01-basics/03-data/01-arrays/01-array-sum";
 
 describe("TasksService", () => {
   test("lists every task with its title in the locale", async () => {
@@ -22,6 +22,6 @@ describe("TasksService", () => {
     const status = (f: () => unknown) => Promise.resolve().then(f).then(() => 200, (e: unknown) => (e as HttpException).getStatus());
     await expect(status(() => locale("fr"))).resolves.toBe(400);
     await expect(status(() => tasks.page("../../etc/x", "en"))).resolves.toBe(400);
-    await expect(status(() => tasks.page("c/01-basics/01-arrays/99-none", "en"))).resolves.toBe(404);
+    await expect(status(() => tasks.page("c/01-basics/03-data/01-arrays/99-none", "en"))).resolves.toBe(404);
   });
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAsGuest, typeCode } from "./helpers";
 
-const TASK = "/en/tasks/c/01-basics/01-arrays/01-array-sum";
+const TASK = "/en/tasks/c/01-basics/03-data/01-arrays/01-array-sum";
 const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n";
 
 test("the home page links to the task", async ({ page }) => {

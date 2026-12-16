@@ -10,7 +10,7 @@ import { checkLanguage, DEFAULT_LIMITS, LANGUAGES, type SourceFile } from "@embe
 export const LOCALES = ["en", "uk"] as const;
 
 /** The task folder layout, for people and for agents (the MCP server serves it as a resource). */
-export const TASK_FORMAT = `A task is a folder: content/courses/<course>/<level>/<module>/tasks/<task>/
+export const TASK_FORMAT = `A task is a folder: content/courses/<course>/<level>/<section>/<module>/tasks/<task>/
 
   task.yaml                      kind (stdin | function), std { default, allowed }, difficulty 1-3, files (editable),
                                  optional: language (c), target (wasm), optimization (O1), limits, comparator

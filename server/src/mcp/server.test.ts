@@ -3,7 +3,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-const SAMPLE = "c/01-basics/01-arrays/01-array-sum";
+const SAMPLE = "c/01-basics/03-data/01-arrays/01-array-sum";
 const SOLUTION = "long long sum(const int *a, int n) {\n    long long s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\n";
 const TIMEOUT = 300_000;
 
@@ -29,12 +29,12 @@ describe("MCP server", () => {
   });
 
   test("lessons: listed, readable as resources, verified", async () => {
-    expect((await call("list_lessons")).data).toContainEqual({ slug: "c/01-basics/01-arrays", lesson: "Arrays" });
+    expect((await call("list_lessons")).data).toContainEqual({ slug: "c/01-basics/03-data/01-arrays", lesson: "Arrays" });
     const { resources } = await client.listResources();
-    expect(resources.map((r) => r.uri)).toEqual(expect.arrayContaining(["embeddit://lesson-format", "embeddit://lessons/c/01-basics/01-arrays/lesson.uk.md"]));
-    const { contents } = await client.readResource({ uri: "embeddit://lessons/c/01-basics/01-arrays/lesson.uk.md" });
+    expect(resources.map((r) => r.uri)).toEqual(expect.arrayContaining(["embeddit://lesson-format", "embeddit://lessons/c/01-basics/03-data/01-arrays/lesson.uk.md"]));
+    const { contents } = await client.readResource({ uri: "embeddit://lessons/c/01-basics/03-data/01-arrays/lesson.uk.md" });
     expect(contents[0]).toMatchObject({ text: expect.stringMatching(/^# Масиви\n[\s\S]*```c run/) });
-    expect((await call("verify_lesson", { module: "c/01-basics/01-arrays" })).data).toEqual({ ok: true, problems: [] });
+    expect((await call("verify_lesson", { module: "c/01-basics/03-data/01-arrays" })).data).toEqual({ ok: true, problems: [] });
     expect((await call("verify_lesson", { module: "../../etc" })).isError).toBe(true);
   }, TIMEOUT);
 
@@ -49,8 +49,8 @@ describe("MCP server", () => {
 
   test("prompt write_task asks for a task in the module and a verify_task loop", async () => {
     expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(["write_lesson", "write_task"]);
-    const { messages } = await client.getPrompt({ name: "write_task", arguments: { topic: "two pointers", module: "c/01-basics/01-arrays" } });
-    expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("content/courses/c/01-basics/01-arrays/tasks/") });
+    const { messages } = await client.getPrompt({ name: "write_task", arguments: { topic: "two pointers", module: "c/01-basics/03-data/01-arrays" } });
+    expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("content/courses/c/01-basics/03-data/01-arrays/tasks/") });
     expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("call verify_task") });
   });
 

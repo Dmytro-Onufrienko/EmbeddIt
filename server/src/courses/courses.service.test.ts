@@ -9,7 +9,7 @@ import { loadLesson, modules, verifyLesson } from "./course.ts";
 import { CoursesService } from "./courses.service.ts";
 
 const courses = new CoursesService(new TasksService());
-const ARRAYS = "c/01-basics/01-arrays";
+const ARRAYS = "c/01-basics/03-data/01-arrays";
 const status = (f: () => unknown) => Promise.resolve().then(f).then(() => 200, (e: unknown) => (e as HttpException).getStatus());
 
 test("every module's lesson and quiz match the format", () => {
@@ -37,7 +37,7 @@ test("verifyLesson names a wrong output and an example that does not compile", a
 describe("CoursesService", () => {
   test("the outline has the C course, its arrays module with the lesson and both tasks", async () => {
     const [c] = await courses.outlines("uk");
-    const arrays = c!.levels[0]!.modules.find((m) => m.slug === ARRAYS)!;
+    const arrays = c!.levels[0]!.sections.flatMap((s) => s.modules).find((m) => m.slug === ARRAYS)!;
     expect(arrays).toMatchObject({ title: "Масиви", lesson: { title: "Масиви" } });
     expect(arrays.tasks.map((t) => t.slug)).toEqual([`${ARRAYS}/01-array-sum`, `${ARRAYS}/02-max-subarray`]);
   });
@@ -60,7 +60,7 @@ describe("CoursesService", () => {
 
   test("bad requests", async () => {
     await expect(status(() => courses.check(ARRAYS, [[0]], "en"))).resolves.toBe(400);
-    await expect(status(() => courses.page("c/01-basics/99-none", "en"))).resolves.toBe(404);
+    await expect(status(() => courses.page("c/01-basics/03-data/99-none", "en"))).resolves.toBe(404);
     await expect(status(() => courses.page("../../etc", "en"))).resolves.toBe(404);
   });
 });

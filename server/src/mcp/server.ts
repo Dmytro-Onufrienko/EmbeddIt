@@ -20,7 +20,7 @@ const failure = (message: string) => ({ content: [{ type: "text" as const, text:
 
 const isLocale = (value: string): value is (typeof LOCALES)[number] => (LOCALES as readonly string[]).includes(value);
 
-const slug = z.string().describe("Task slug <course>/<level>/<module>/<task>, as list_tasks gives it");
+const slug = z.string().describe("Task slug <course>/<level>/<section>/<module>/<task>, as list_tasks gives it");
 const load = (s: string) => loadTask(taskDir(s.split("/")));
 
 export function createServer(runtime: Runtime): McpServer {
@@ -132,10 +132,9 @@ export function createServer(runtime: Runtime): McpServer {
     { description: "Every module of the course content with its lesson title (null when it has none). Broken lessons are listed with their problem." },
     async () =>
       json(
-        modules().map((m) => {
-          const slug = `${m.course}/${m.level}/${m.module}`;
+        modules().map(({ slug, dir }) => {
           try {
-            return { slug, lesson: loadLesson(m.dir)?.title.en ?? null };
+            return { slug, lesson: loadLesson(dir)?.title.en ?? null };
           } catch (error) {
             return { slug, problem: error instanceof Error ? error.message : String(error) };
           }
@@ -147,7 +146,7 @@ export function createServer(runtime: Runtime): McpServer {
     "verify_lesson",
     {
       description: "Check a module's lesson for authors: the format of the lesson and its quiz, then every ```c run example compiled, run and compared with its ```output block, in every locale.",
-      inputSchema: { module: z.string().describe("Module slug <course>/<level>/<module>, as list_lessons gives it") },
+      inputSchema: { module: z.string().describe("Module slug <course>/<level>/<section>/<module>, as list_lessons gives it") },
     },
     async ({ module }) => {
       let dir: string;
@@ -164,27 +163,27 @@ export function createServer(runtime: Runtime): McpServer {
   server.registerResource(
     "lesson-format",
     "embeddit://lesson-format",
-    { title: "Lesson format", description: "Courses, levels and modules, a lesson's Markdown and its quiz.", mimeType: "text/plain" },
+    { title: "Lesson format", description: "Courses, levels, sections and modules, a lesson's Markdown and its quiz.", mimeType: "text/plain" },
     (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/plain", text: LESSON_FORMAT }] }),
   );
 
   server.registerResource(
     "lesson",
-    new ResourceTemplate("embeddit://lessons/{course}/{level}/{module}/lesson.{locale}.md", {
+    new ResourceTemplate("embeddit://lessons/{course}/{level}/{section}/{module}/lesson.{locale}.md", {
       list: async () => ({
-        resources: modules().flatMap((m) => {
-          const lesson = loadLesson(m.dir);
+        resources: modules().flatMap(({ slug, dir }) => {
+          const lesson = loadLesson(dir);
           return lesson
-            ? LOCALES.map((locale) => ({ uri: `embeddit://lessons/${m.course}/${m.level}/${m.module}/lesson.${locale}.md`, name: `${lesson.title[locale]} (${locale})`, mimeType: "text/markdown" }))
+            ? LOCALES.map((locale) => ({ uri: `embeddit://lessons/${slug}/lesson.${locale}.md`, name: `${lesson.title[locale]} (${locale})`, mimeType: "text/markdown" }))
             : [];
         }),
       }),
     }),
     { title: "Lesson", description: "A module's lesson in one locale, as Markdown.", mimeType: "text/markdown" },
-    async (uri, { course, level, module, locale }) => {
+    async (uri, { course, level, section, module, locale }) => {
       const lang = String(locale);
       if (!isLocale(lang)) throw new Error(`locale must be one of: ${LOCALES.join(", ")}`);
-      const lesson = loadLesson(moduleDir([course, level, module].map(String)));
+      const lesson = loadLesson(moduleDir([course, level, section, module].map(String)));
       if (!lesson) throw new Error("this module has no lesson");
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: `# ${lesson.title[lang]}\n\n${lesson.content[lang]}` }] };
     },
@@ -199,7 +198,7 @@ export function createServer(runtime: Runtime): McpServer {
 
   server.registerResource(
     "statement",
-    new ResourceTemplate("embeddit://tasks/{course}/{level}/{module}/{task}/statement.{locale}.md", {
+    new ResourceTemplate("embeddit://tasks/{course}/{level}/{section}/{module}/{task}/statement.{locale}.md", {
       list: async () => ({
         resources: await Promise.all(
           taskSlugs().flatMap((s) =>
@@ -213,10 +212,10 @@ export function createServer(runtime: Runtime): McpServer {
       }),
     }),
     { title: "Task statement", description: "A task's statement in one locale, as Markdown.", mimeType: "text/markdown" },
-    async (uri, { course, level, module, task, locale }) => {
+    async (uri, { course, level, section, module, task, locale }) => {
       const lang = String(locale);
       if (!isLocale(lang)) throw new Error(`locale must be one of: ${LOCALES.join(", ")}`);
-      const statement = (await loadTask(taskDir([course, level, module, task].map(String)))).statement[lang];
+      const statement = (await loadTask(taskDir([course, level, section, module, task].map(String)))).statement[lang];
       return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: `# ${statement.title}\n\n${statement.content}` }] };
     },
   );
@@ -228,7 +227,7 @@ export function createServer(runtime: Runtime): McpServer {
       description: "Write a module's lesson and quiz, and check it with verify_lesson until it is sound.",
       argsSchema: {
         topic: z.string().describe("What the lesson teaches, e.g. pointers and addresses"),
-        module: z.string().describe("Where it goes: <course>/<level>/<module>, e.g. c/01-basics/03-pointers"),
+        module: z.string().describe("Where it goes: <course>/<level>/<section>/<module>, e.g. c/01-basics/03-data/03-pointers"),
       },
     },
     ({ topic, module }) => ({
@@ -259,7 +258,7 @@ Finish with one or two tasks for the module (the write_task prompt).`,
       description: "Write a new task folder and check it with verify_task until it is sound.",
       argsSchema: {
         topic: z.string().describe("What the task practises, e.g. two pointers on a sorted array"),
-        module: z.string().describe("Where it goes: <course>/<level>/<module>, e.g. c/01-basics/01-arrays"),
+        module: z.string().describe("Where it goes: <course>/<level>/<section>/<module>, e.g. c/01-basics/03-data/01-arrays"),
       },
     },
     ({ topic, module }) => ({

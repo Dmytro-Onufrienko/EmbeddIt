@@ -1,0 +1,6 @@
+kind: function
+std: { default: c17, allowed: [c11, c17, c23] }
+difficulty: 2
+files: [solution.c]
+tags: [bits]
+complexity: { sizes: [64, 1024, 16384, 262144, 4194304, 67108864], time: O(log n), memory: O(1) }

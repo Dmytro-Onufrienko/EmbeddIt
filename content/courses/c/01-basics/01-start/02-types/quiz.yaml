@@ -1,0 +1,56 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <stdint.h>
+
+      int main(void) {
+          uint8_t level = 250;
+          level += 10;
+          printf("%u\n", level);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "4"
+        correct: true
+      - text: "260"
+      - text: "255"
+    explain: { uk: "`uint8_t` вміщає 0…255. 250 + 10 = 260 не вміщається і «загортається» по колу: 260 − 256 = 4. Для беззнакових типів це визначена поведінка.", en: "A `uint8_t` holds 0…255. 250 + 10 = 260 does not fit and wraps around: 260 − 256 = 4. For unsigned types this is defined behaviour." }
+  - kind: single
+    question: { uk: "Який тип гарантовано займає рівно 16 біт на будь-якій платформі?", en: "Which type is guaranteed to take exactly 16 bits on any platform?" }
+    options:
+      - text: "`int16_t`"
+        correct: true
+      - text: "`short`"
+      - text: "`int`"
+      - text: "`long`"
+    explain: { uk: "Стандарт гарантує для `short` та `int` лише мінімальний розмір. Типи з `<stdint.h>` на кшталт `int16_t` мають точний розмір — тому їх беруть для заліза і протоколів.", en: "The standard guarantees only a minimum size for `short` and `int`. Types from `<stdint.h>` such as `int16_t` have an exact size, which is why they are used for hardware and protocols." }
+  - kind: single
+    question: { uk: "Чому дорівнює `sizeof(char)`?", en: "What is `sizeof(char)`?" }
+    options:
+      - text: "1"
+        correct: true
+      - text: "2"
+      - text: "8"
+    explain: { uk: "`sizeof` вимірює розмір у байтах, а `char` за означенням займає рівно один байт.", en: "`sizeof` measures the size in bytes, and a `char` takes exactly one byte by definition." }
+  - kind: multiple
+    question: { uk: "Що правда про переповнення?", en: "What is true about overflow?" }
+    options:
+      - text: { uk: "Переповнення знакового `int` — невизначена поведінка", en: "Overflow of a signed `int` is undefined behaviour" }
+        correct: true
+      - text: { uk: "Беззнакове значення при переповненні загортається по колу", en: "An unsigned value wraps around on overflow" }
+        correct: true
+      - text: { uk: "`long` завжди має 64 біти", en: "`long` always has 64 bits" }
+      - text: { uk: "Компілятор завжди повідомляє про переповнення під час виконання", en: "The compiler always reports overflow at run time" }
+    explain: { uk: "Беззнакові типи рахують за модулем 2ᴺ, а для знакових переповнення не визначене: компілятор має право вважати, що його не буває. `long` на ARM-мікроконтролері — 32 біти.", en: "Unsigned types count modulo 2ᴺ, while for signed types overflow is undefined: the compiler may assume it never happens. On an ARM microcontroller `long` is 32 bits." }
+  - kind: single
+    question: { uk: "Яким специфікатором `printf` друкують результат `sizeof`?", en: "Which `printf` specifier prints the result of `sizeof`?" }
+    options:
+      - text: "`%zu`"
+        correct: true
+      - text: "`%d`"
+      - text: "`%f`"
+      - text: "`%s`"
+    explain: { uk: "`sizeof` має тип `size_t`, для нього специфікатор — `%zu`. `%d` очікує `int`; на 64-бітних системах розміри типів відрізняються, і вивід буде неправильним.", en: "`sizeof` has the type `size_t`, and its specifier is `%zu`. `%d` expects an `int`; on 64-bit systems the sizes differ and the output is wrong." }

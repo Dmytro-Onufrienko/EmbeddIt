@@ -1,0 +1,52 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("STATUS:");
+          printf(" READY\n");
+          return 0;
+      }
+    run: true
+    options:
+      - text: "STATUS: READY"
+        correct: true
+      - text: "STATUS:READY"
+      - text: "STATUS:"
+    explain: { uk: "`printf` друкує рівно те, що в лапках, і сам на новий рядок не переходить. Два виклики дописують текст в один рядок, а `\\n` наприкінці його завершує.", en: "`printf` prints exactly what is in the quotes and does not move to a new line by itself. The two calls write into one line, and the `\\n` at the end finishes it." }
+  - kind: single
+    question: { uk: "У якому порядку працюють інструменти, що перетворюють `main.c` на програму?", en: "In which order do the tools that turn `main.c` into a program run?" }
+    options:
+      - text: { uk: "Препроцесор → компілятор → компонувальник", en: "Preprocessor → compiler → linker" }
+        correct: true
+      - text: { uk: "Компілятор → препроцесор → компонувальник", en: "Compiler → preprocessor → linker" }
+      - text: { uk: "Компонувальник → компілятор → препроцесор", en: "Linker → compiler → preprocessor" }
+    explain: { uk: "Препроцесор спершу вставляє вміст `#include`, компілятор перетворює C на машинні інструкції, а компонувальник додає бібліотеку (реалізацію `printf`) і збирає виконуваний файл.", en: "The preprocessor first pastes in the `#include` contents, the compiler turns C into machine instructions, and the linker adds the library (the implementation of `printf`) and builds the executable." }
+  - kind: multiple
+    question: { uk: "Що правда про прапорці `-Wall -Wextra`?", en: "What is true about the flags `-Wall -Wextra`?" }
+    options:
+      - text: { uk: "Вони вмикають попередження компілятора", en: "They turn on compiler warnings" }
+        correct: true
+      - text: { uk: "Програма з попередженнями все одно може скомпілюватися", en: "A program with warnings may still compile" }
+        correct: true
+      - text: { uk: "Вони пришвидшують програму", en: "They make the program faster" }
+      - text: { uk: "Вони потрібні лише для C++", en: "They are needed only for C++" }
+    explain: { uk: "Попередження не зупиняють компіляцію — тому їх легко проігнорувати. У вбудованих системах до них ставляться як до помилок: часто саме попередження вказує на майбутній збій.", en: "Warnings do not stop compilation, which is why they are easy to ignore. In embedded systems they are treated as errors: a warning often points at a future failure." }
+  - kind: single
+    question: { uk: "Яке число повертає `main`, коли програма завершилась успішно?", en: "What number does `main` return when the program finished successfully?" }
+    options:
+      - text: "0"
+        correct: true
+      - text: "1"
+      - text: "-1"
+    explain: { uk: "Значення, яке повертає `main`, — код завершення. `0` означає «все добре», інші значення — помилку.", en: "The value `main` returns is the exit code. `0` means \"all good\", other values mean an error." }
+  - kind: single
+    question: { uk: "Що станеться, якщо викликати `printf` без `#include <stdio.h>`?", en: "What happens if you call `printf` without `#include <stdio.h>`?" }
+    options:
+      - text: { uk: "Помилка компіляції: функцію не оголошено", en: "A compile error: the function is not declared" }
+        correct: true
+      - text: { uk: "Програма надрукує порожній рядок", en: "The program prints an empty line" }
+      - text: { uk: "Нічого: `printf` вбудований у мову", en: "Nothing: `printf` is built into the language" }
+    explain: { uk: "`printf` — функція бібліотеки, а не частина мови. Її оголошення лежить у `stdio.h`; з C99 виклик неоголошеної функції — помилка.", en: "`printf` is a library function, not part of the language. Its declaration lives in `stdio.h`; since C99 calling an undeclared function is an error." }

@@ -1,0 +1,1 @@
+The operands decide the type of the result, not the variable it is stored in: `long long e = c * u * q;` still multiplies in `int` and overflows. The conversion has to be on the first factor, before the multiplication.

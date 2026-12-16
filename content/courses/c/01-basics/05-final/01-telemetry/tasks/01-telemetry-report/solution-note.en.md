@@ -1,0 +1,1 @@
+Strict parsing (`sscanf` + `%c`), a dynamic array of records, `qsort` with a safe comparison, one pass over the groups. Memory is freed before returning, and an allocation failure is the code −1, not a crash. This is the typical shape of a log processor at a ground station.

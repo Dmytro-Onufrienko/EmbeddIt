@@ -1,0 +1,1 @@
+The "read index and write index" pattern filters an array in place in one pass: O(n) time and no extra memory. Deleting by shifting costs O(n²), and if the index is increased after a shift, the next (already shifted) element is never checked.

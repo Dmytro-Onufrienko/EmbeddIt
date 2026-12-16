@@ -1,0 +1,138 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <stdlib.h>
+
+      int main(void) {
+          int *p = calloc(3, sizeof *p);
+          if (!p) return 1;
+          p[1] = 5;
+          printf("%d %d %d\n", p[0], p[1], p[2]);
+          free(p);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "5 0 0"
+      - text: "0 5 5"
+      - text: "0 5 0"
+        correct: true
+    explain: { uk: "`calloc` заповнює виділену пам'ять нулями, тому незаписані елементи дорівнюють 0. Від `malloc` такого чекати не можна: там сміття.", en: "`calloc` fills the allocated memory with zeros, so the elements not written are 0. You cannot expect that from `malloc`: it gives garbage." }
+  - kind: single
+    question: { uk: "Чим небезпечний рядок `p = realloc(p, 2 * n * sizeof *p);`?", en: "What is dangerous about the line `p = realloc(p, 2 * n * sizeof *p);`?" }
+    options:
+      - text: { uk: "Якщо `realloc` поверне `NULL`, адреса старої ділянки втрачена", en: "If `realloc` returns `NULL`, the address of the old block is lost" }
+        correct: true
+      - text: { uk: "`realloc` завжди стирає старі дані", en: "`realloc` always erases the old data" }
+      - text: { uk: "`realloc` не можна викликати для пам'яті з `malloc`", en: "`realloc` cannot be called on memory from `malloc`" }
+    explain: { uk: "Якщо `realloc` не зможе виділити пам'ять, він поверне `NULL`, а стара ділянка лишиться дійсною. Після такого присвоєння її адреса втрачена — це витік. Результат пишуть у тимчасову змінну.", en: "If `realloc` cannot allocate memory, it returns `NULL` and the old block stays valid. After such an assignment its address is lost — a leak. The result goes into a temporary variable." }
+  - kind: single
+    question: { uk: "Що повертає `fopen`, якщо файл відкрити не вдалося?", en: "What does `fopen` return when the file cannot be opened?" }
+    options:
+      - text: "EOF"
+      - text: "-1"
+      - text: "0"
+      - text: "NULL"
+        correct: true
+    explain: { uk: "`NULL`. Тому результат `fopen` перевіряють завжди, до першого `fprintf` чи `fscanf`.", en: "`NULL`. That is why the result of `fopen` is always checked, before the first `fprintf` or `fscanf`." }
+  - kind: single
+    question: { uk: "Режим `\"a\"` у `fopen`…", en: "Mode `\"a\"` in `fopen`…" }
+    options:
+      - text: { uk: "стирає файл і пише з початку", en: "erases the file and writes from the start" }
+      - text: { uk: "відкриває файл лише для читання", en: "opens the file for reading only" }
+      - text: { uk: "дописує в кінець файлу, не стираючи вмісту", en: "appends to the end of the file without erasing the contents" }
+        correct: true
+    explain: { uk: "`\"a\"` дописує в кінець і створює файл, якщо його немає. Стирає вміст режим `\"w\"`.", en: "`\"a\"` appends to the end and creates the file if it is missing. Mode `\"w\"` is the one that erases the contents." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      #define DOUBLE(x) x + x
+
+      int main(void) {
+          printf("%d\n", 3 * DOUBLE(2));
+          return 0;
+      }
+    run: true
+    options:
+      - text: "8"
+        correct: true
+      - text: "12"
+      - text: "10"
+    explain: { uk: "Макрос підставляється як текст: `3 * DOUBLE(2)` стає `3 * 2 + 2`, тобто 8. З дужками `((x) + (x))` було б 12.", en: "A macro is substituted as text: `3 * DOUBLE(2)` becomes `3 * 2 + 2`, that is 8. With the parentheses `((x) + (x))` it would be 12." }
+  - kind: single
+    question: { uk: "Що станеться з `#define N 10;` у рядку `int a[N];`?", en: "What happens with `#define N 10;` in the line `int a[N];`?" }
+    options:
+      - text: { uk: "Масив на 11 елементів", en: "An array of 11 elements" }
+      - text: { uk: "Помилка компіляції: вийде `int a[10;];`", en: "A compile error: it becomes `int a[10;];`" }
+        correct: true
+      - text: { uk: "Масив на 10 елементів, `;` ігнорується", en: "An array of 10 elements, the `;` is ignored" }
+    explain: { uk: "Макрос — текстова заміна, тому крапка з комою теж підставляється: `int a[10;];`. Це помилка компіляції.", en: "A macro is a text substitution, so the semicolon is substituted too: `int a[10;];`. That is a compile error." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          unsigned x = 0x0f;
+          x |= 1u << 6;
+          x &= ~(1u << 0);
+          printf("0x%02x\n", x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "0x4f"
+      - text: "0x0e"
+      - text: "0x8e"
+      - text: "0x4e"
+        correct: true
+    explain: { uk: "`0x0f | (1u << 6)` = `0x4f`: встановлено біт 6. Потім `& ~(1u << 0)` скидає біт 0: `0x4e`.", en: "`0x0f | (1u << 6)` = `0x4f`: bit 6 is set. Then `& ~(1u << 0)` clears bit 0: `0x4e`." }
+  - kind: single
+    question: { uk: "Як компілятор розуміє умову `if (x & MASK == 0)`?", en: "How does the compiler read the condition `if (x & MASK == 0)`?" }
+    options:
+      - text: "`x & (MASK == 0)`"
+        correct: true
+      - text: "`(x & MASK) == 0`"
+      - text: { uk: "Як помилку компіляції", en: "As a compile error" }
+    explain: { uk: "`==` має вищий пріоритет, ніж `&`, тож виходить `x & (MASK == 0)` — майже завжди `x & 0`, тобто 0. Пиши `(x & MASK) == 0`.", en: "`==` binds tighter than `&`, so it becomes `x & (MASK == 0)` — almost always `x & 0`, that is 0. Write `(x & MASK) == 0`." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int a[] = { 3, 1, 4, 1, 5 };
+          printf("%zu\n", sizeof a / sizeof a[0]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "4"
+      - text: "5"
+        correct: true
+      - text: "20"
+    explain: { uk: "`sizeof a` — розмір усього масиву в байтах, `sizeof a[0]` — одного елемента. Частка — кількість елементів, 5. У функції, що отримала масив як параметр, так уже не вийде: там `a` — вказівник.", en: "`sizeof a` is the size of the whole array in bytes, `sizeof a[0]` that of one element. The quotient is the element count, 5. In a function that got the array as a parameter this no longer works: there `a` is a pointer." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int a[] = { 10, 20, 30 };
+          int *p = &a[1];
+          printf("%d %d ", *p, *(p + 1));
+          p[1] = 7;
+          printf("%d\n", a[2]);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "10 20 30"
+      - text: "20 30 30"
+      - text: "20 30 7"
+        correct: true
+    explain: { uk: "`p` вказує на `a[1]`, тому `*p` = 20, а `*(p + 1)` — наступний елемент, 30. Запис через `p[1] = 7` змінює `a[2]`.", en: "`p` points to `a[1]`, so `*p` = 20 and `*(p + 1)` is the next element, 30. Writing through `p[1] = 7` changes `a[2]`." }

@@ -1,0 +1,113 @@
+questions:
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          printf("%d\n", 17 % 5 * 2);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "4"
+        correct: true
+      - text: "7"
+      - text: "1"
+    explain: { uk: "`%` і `*` мають однаковий пріоритет і виконуються зліва направо: 17 % 5 = 2, потім 2 · 2 = 4.", en: "`%` and `*` have the same precedence and run left to right: 17 % 5 = 2, then 2 · 2 = 4." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int a = 7, b = 2;
+          printf("%.1f\n", (double)a / b);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "3.5"
+        correct: true
+      - text: "3.0"
+      - text: "3"
+    explain: { uk: "`(double)a` перетворює 7 на дійсне число до ділення, тож ділення дійсне: 3,5. `(double)(a / b)` дав би 3.0.", en: "`(double)a` turns 7 into a real number before the division, so the division is real: 3.5. `(double)(a / b)` would give 3.0." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+      #include <stdint.h>
+
+      int main(void) {
+          uint8_t x = 0;
+          x--;
+          printf("%u\n", x);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "255"
+        correct: true
+      - text: "-1"
+      - text: "0"
+    explain: { uk: "Беззнаковий тип не має від'ємних значень: 0 − 1 загортається до найбільшого значення `uint8_t`, 255.", en: "An unsigned type has no negative values: 0 − 1 wraps to the largest `uint8_t` value, 255." }
+  - kind: single
+    question: { uk: "Що надрукує ця програма?", en: "What does this program print?" }
+    code: |
+      #include <stdio.h>
+
+      int main(void) {
+          int r = 1850, c = 2200;
+          printf("%d\n", r / c * 100);
+          return 0;
+      }
+    run: true
+    options:
+      - text: "0"
+        correct: true
+      - text: "84"
+      - text: "84.09"
+    explain: { uk: "Ціле ділення 1850 / 2200 дає 0, і 0 · 100 = 0. Щоб отримати 84, спершу множать: `r * 100 / c`.", en: "Integer division 1850 / 2200 gives 0, and 0 · 100 = 0. To get 84, multiply first: `r * 100 / c`." }
+  - kind: single
+    question: { uk: "АЦП видає 12-бітні значення від 0 до 4095. Який найменший тип точного розміру їх вмістить?", en: "An ADC gives 12-bit values from 0 to 4095. Which smallest exact-width type holds them?" }
+    options:
+      - text: "`uint16_t`"
+        correct: true
+      - text: "`uint8_t`"
+      - text: "`int8_t`"
+      - text: "`uint64_t`"
+    explain: { uk: "8 біт вміщають лише до 255. 16 біт — до 65 535, з запасом для 4095. `uint64_t` теж вмістить, але витрачає вчетверо більше пам'яті.", en: "8 bits hold only up to 255. 16 bits hold up to 65 535, with room for 4095. `uint64_t` fits too but wastes four times the memory." }
+  - kind: single
+    question: { uk: "Який специфікатор `printf` друкує `double` з двома знаками після крапки?", en: "Which `printf` specifier prints a `double` with two digits after the point?" }
+    options:
+      - text: "%.2f"
+        correct: true
+      - text: "%2f"
+      - text: "%.2d"
+    explain: { uk: "`%f` — дійсне число, `.2` — кількість знаків після крапки. `%.2f` для 74 надрукує `74.00`.", en: "`%f` is a real number, `.2` the number of digits after the point. `%.2f` prints `74.00` for 74." }
+  - kind: multiple
+    question: { uk: "Нехай `int x = 5;`. Які вирази дорівнюють 1?", en: "Let `int x = 5;`. Which expressions equal 1?" }
+    options:
+      - text: "`x > 3 && x < 10`"
+        correct: true
+      - text: "`x == 5 || x == 0`"
+        correct: true
+      - text: "`x > 5`"
+      - text: "`!(x == 5)`"
+    explain: { uk: "Порівняння дають 1 (істина) або 0 (хиба). `x > 5` для 5 — хиба: 5 не більше за 5. `!` перевертає істину на хибу.", en: "Comparisons give 1 (true) or 0 (false). `x > 5` is false for 5: 5 is not greater than 5. `!` turns true into false." }
+  - kind: single
+    question: { uk: "Що надрукує `printf(\"%d%%\\n\", 87);`?", en: "What does `printf(\"%d%%\\n\", 87);` print?" }
+    options:
+      - text: "87%"
+        correct: true
+      - text: "87%%"
+      - text: "87"
+    explain: { uk: "`%%` у рядку формату — це один знак відсотка. Одиночний `%` `printf` сприйняв би як початок специфікатора.", en: "`%%` in a format string is one percent sign. A single `%` would be read by `printf` as the start of a specifier." }
+  - kind: single
+    question: { uk: "Програма скомпілювалась з попередженням «format specifies type 'int' but the argument has type 'double'». Що робити?", en: "A program compiled with the warning \"format specifies type 'int' but the argument has type 'double'\". What should you do?" }
+    options:
+      - text: { uk: "Виправити специфікатор: для `double` — `%f`", en: "Fix the specifier: `%f` for a `double`" }
+        correct: true
+      - text: { uk: "Нічого: програма ж скомпілювалась", en: "Nothing: the program compiled" }
+      - text: { uk: "Прибрати `-Wall`, щоб попередження зникло", en: "Remove `-Wall` so the warning goes away" }
+    explain: { uk: "Попередження вказує на справжню помилку: `%d` для `double` друкує сміття. Попередження виправляють, а не ховають.", en: "The warning points at a real bug: `%d` for a `double` prints garbage. Warnings are fixed, not hidden." }

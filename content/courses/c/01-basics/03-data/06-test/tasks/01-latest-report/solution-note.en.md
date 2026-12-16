@@ -1,0 +1,1 @@
+Three topics of the module meet here: the structure keeps the report's fields together, the string is compared with `strcmp`, and the width `%15s` protects the `char[16]` array (15 characters and `'\0'`). "Latest" simply means overwriting the answer on every match.

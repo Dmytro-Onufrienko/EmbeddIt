@@ -10,7 +10,7 @@ import type { Task } from "./task.ts";
  * Expected output at each generator size comes from running the reference, so a submission cannot special-case
  * large inputs. The reference is compiled once per JudgeTask.
  */
-export function judgeTask(task: Task, runtime: Runtime, std = task.std.default): JudgeTask {
+export const judgeTask = (task: Task, runtime: Runtime, std = task.std.default): JudgeTask => {
   const base: JudgeTask = {
     kind: task.kind,
     files: [...task.hidden, ...task.provided],
@@ -40,10 +40,10 @@ export function judgeTask(task: Task, runtime: Runtime, std = task.std.default):
       },
     },
   };
-}
+};
 
 /** Problems with the task's solutions; empty when the task is sound. */
-export async function verifyTask(task: Task, runtime: Runtime): Promise<string[]> {
+export const verifyTask = async (task: Task, runtime: Runtime): Promise<string[]> => {
   const problems: string[] = [];
   const jt = judgeTask(task, runtime);
   const reference = await judge(runtime, jt, task.reference, "submit");
@@ -70,4 +70,4 @@ export async function verifyTask(task: Task, runtime: Runtime): Promise<string[]
     if (result.verdict === "AC") problems.push(`wrong/${wrong.variant} is accepted; add a test that rejects it`);
   }
   return problems;
-}
+};

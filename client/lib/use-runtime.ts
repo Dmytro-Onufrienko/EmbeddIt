@@ -7,25 +7,25 @@ import { useMessages } from "./i18n/client";
 // One wasm runtime per page, created on first use: the compiler is downloaded only then.
 let runtime: Promise<Runtime> | undefined;
 
-function pageRuntime(): Promise<Runtime> {
+const pageRuntime = (): Promise<Runtime> => {
   if (!runtime) {
     runtime = import("@embeddit/runtime/browser").then((m) => m.createWasmRuntime());
     runtime.catch(() => (runtime = undefined)); // a failed download is tried again next time
   }
   return runtime;
-}
+};
 
 /**
  * Runs work on the page's runtime (`withRuntime`: loads the compiler with progress) or elsewhere (`withBusy`:
  * a request to the API), reports what is happening (`busy`), and turns a failure into `error`.
  * Faults of the user's program are results, not errors.
  */
-export function useRuntime() {
+export const useRuntime = () => {
   const m = useMessages();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function withBusy<T>(message: string, work: (step: (message: string) => void) => Promise<T>): Promise<T | undefined> {
+  const withBusy = async <T>(message: string, work: (step: (message: string) => void) => Promise<T>): Promise<T | undefined> => {
     setError(null);
     setBusy(message);
     try {
@@ -35,7 +35,7 @@ export function useRuntime() {
     } finally {
       setBusy(null);
     }
-  }
+  };
 
   const withRuntime = <T>(work: (runtime: Runtime, step: (message: string) => void) => Promise<T>) =>
     withBusy(m.runtime.loading, async (step) => {
@@ -45,4 +45,4 @@ export function useRuntime() {
     });
 
   return { busy, error, withRuntime, withBusy };
-}
+};

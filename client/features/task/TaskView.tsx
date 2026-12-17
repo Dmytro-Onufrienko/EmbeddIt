@@ -3,11 +3,13 @@
 import { judge, type PublicJudgeResult } from "@embeddit/judge";
 import { LANGUAGES, type Diagnostic } from "@embeddit/runtime";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CodeEditor, FileTabs } from "../../components/code-editor";
 import { Markdown } from "../../components/Markdown";
 import { RunStatus } from "../../components/RunStatus";
 import { ApiError, submit } from "../../lib/api/client";
+import { ChatDrawer } from "../chat/ChatDrawer";
+import { codeOf, setChatContext, verdictOf } from "../chat/context";
 import { useLocale, useMessages } from "../../lib/i18n/client";
 import { useRuntime } from "../../lib/use-runtime";
 import { Attempts } from "./Attempts";
@@ -17,7 +19,7 @@ import { ResultPanel } from "./ResultPanel";
 
 type Mode = "run" | "submit";
 
-export function TaskView({ task }: { task: PageTask }) {
+export const TaskView = ({ task }: { task: PageTask }) => {
   const m = useMessages().task;
   const locale = useLocale();
   const language = LANGUAGES.find((l) => l.id === task.run.language)!;
@@ -30,7 +32,10 @@ export function TaskView({ task }: { task: PageTask }) {
   const [submitted, setSubmitted] = useState(0);
   const [outcome, setOutcome] = useState<{ mode: Mode; result: PublicJudgeResult } | null>(null);
 
-  async function check(mode: Mode) {
+  // The tutor sees the code as it is now and the last result.
+  useEffect(() => setChatContext({ code: codeOf(code), verdict: outcome ? verdictOf(outcome.result) : "" }), [code, outcome]);
+
+  const check = async (mode: Mode) => {
     setOutcome(null);
     // Run: visible tests in the browser, instantly. Submit: every test on the server, which keeps the hidden ones.
     const result =
@@ -49,7 +54,7 @@ export function TaskView({ task }: { task: PageTask }) {
     setDiagnostics(result.compile.diagnostics);
     setOutcome({ mode, result });
     if (mode === "submit") setSubmitted((n) => n + 1);
-  }
+  };
 
   return (
     <>
@@ -84,6 +89,7 @@ export function TaskView({ task }: { task: PageTask }) {
       <RunStatus busy={busy} error={error} />
       {outcome && <ResultPanel result={outcome.result} submitted={outcome.mode === "submit"} solutionNoteHtml={task.solutionNoteHtml} />}
       <Attempts task={task.slug} version={submitted} />
+      <ChatDrawer page={{ kind: "task", slug: task.slug }} />
     </>
   );
-}
+};

@@ -26,7 +26,7 @@ type RunMessage = { id: number; type: "run"; artifact: number; program?: Uint8Ar
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function serveCompiler(scope: WorkerScope, load: (onProgress: (loaded: number, total: number) => void) => Promise<Toolchain>): void {
+export const serveCompiler = (scope: WorkerScope, load: (onProgress: (loaded: number, total: number) => void) => Promise<Toolchain>): void => {
   let toolchain: Promise<Toolchain> | undefined;
   (scope as { onmessage: ((event: { data: CompileMessage }) => void) | null }).onmessage = async ({ data }) => {
     const { id } = data;
@@ -41,9 +41,9 @@ export function serveCompiler(scope: WorkerScope, load: (onProgress: (loaded: nu
       scope.postMessage({ id, type: "error", message: errorMessage(error) });
     }
   };
-}
+};
 
-export function serveRunner(scope: WorkerScope): void {
+export const serveRunner = (scope: WorkerScope): void => {
   // The same Uint8Array object for the same program: run.ts caches the compiled module by it.
   let current: { artifact: number; wasm: Uint8Array } | undefined;
   (scope as { onmessage: ((event: { data: RunMessage }) => void) | null }).onmessage = async ({ data }) => {
@@ -58,4 +58,4 @@ export function serveRunner(scope: WorkerScope): void {
       scope.postMessage({ id: data.id, type: "error", message: errorMessage(error) });
     }
   };
-}
+};

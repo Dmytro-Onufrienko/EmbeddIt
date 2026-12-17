@@ -63,11 +63,11 @@ export type Limits = {
 export const DEFAULT_LIMITS: Limits = { work: 1e9, memoryBytes: 64 << 20, outputBytes: 1 << 20, wallMs: 10_000 };
 
 /** Throws unless every limit is a positive number (Infinity allowed: no limit). */
-export function checkLimits(limits: Limits): void {
+export const checkLimits = (limits: Limits): void => {
   for (const key of ["work", "memoryBytes", "outputBytes", "wallMs"] as const) {
     if (!(limits[key] > 0)) throw new Error(`limits.${key} must be a positive number`);
   }
-}
+};
 
 /** stdin is encoded as UTF-8; stdout/stderr are decoded as UTF-8 (invalid bytes become U+FFFD). */
 export type RunRequest = {
@@ -180,7 +180,7 @@ const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
  * `..`, dotfiles, the reserved `__embeddit/`, or names a compiler would read as flags like `-o`),
  * unique ignoring case, and no file used as a folder. Returns a problem, or null when valid.
  */
-export function validateSourceFiles(files: readonly SourceFile[]): string | null {
+export const validateSourceFiles = (files: readonly SourceFile[]): string | null => {
   const seen = new Set<string>();
   for (const { path } of files) {
     if (path.length > 128 || !path.split("/").every((part) => SEGMENT.test(part))) return `invalid path: ${path}`;
@@ -196,4 +196,4 @@ export function validateSourceFiles(files: readonly SourceFile[]): string | null
     }
   }
   return null;
-}
+};

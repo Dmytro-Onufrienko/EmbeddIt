@@ -74,7 +74,7 @@ export type JudgeResult =
     };
 
 /** Verdict of one run (types.ts table); `null` when the program ended normally and its output must be checked. */
-export function faultVerdict(run: RunResult): Exclude<Verdict, "AC" | "WA" | "CE"> | null {
+export const faultVerdict = (run: RunResult): Exclude<Verdict, "AC" | "WA" | "CE"> | null => {
   switch (run.fault?.type) {
     case undefined:
       return run.exitCode === 0 ? null : "RE";
@@ -86,28 +86,28 @@ export function faultVerdict(run: RunResult): Exclude<Verdict, "AC" | "WA" | "CE
     default:
       return "RE";
   }
-}
+};
 
 /** The program as compiled: user files plus task files, which win over a user file at the same path. */
-export function compileRequest(task: JudgeTask, user: SourceFile[]): CompileRequest {
+export const compileRequest = (task: JudgeTask, user: SourceFile[]): CompileRequest => {
   const taken = new Set(task.files.map((f) => f.path.toLowerCase()));
   const files = [...user.filter((f) => !taken.has(f.path.toLowerCase())), ...task.files];
   return { files, language: task.language, std: task.std, optimization: task.optimization };
-}
+};
 
 /** Run request for one input of this task (also "Run with custom stdin"). */
-export function runRequest(task: JudgeTask, stdin: string): RunRequest {
+export const runRequest = (task: JudgeTask, stdin: string): RunRequest => {
   return { stdin, limits: task.limits, measureRegion: task.kind === "function" };
-}
+};
 
 /** Drops the location of undefined behavior inside a task file: the user cannot see those files. */
-export function hideTaskFiles<R extends RunResult>(task: JudgeTask, run: R): R {
+export const hideTaskFiles = <R extends RunResult>(task: JudgeTask, run: R): R => {
   const fault = run.fault;
   if (fault?.type !== "undefined-behavior" || !task.files.some((f) => f.path === fault.ub.file)) return run;
   return { ...run, fault: { type: "undefined-behavior", ub: { kind: fault.ub.kind } } };
-}
+};
 
-export async function judge<M extends Metrics>(runtime: Runtime<M>, task: JudgeTask, user: SourceFile[], mode: "run" | "submit"): Promise<JudgeResult> {
+export const judge = async <M extends Metrics>(runtime: Runtime<M>, task: JudgeTask, user: SourceFile[], mode: "run" | "submit"): Promise<JudgeResult> => {
   const compile = await runtime.compile(compileRequest(task, user));
   if (!compile.ok) return { verdict: "CE", compile };
   const run = async (stdin: string) => hideTaskFiles(task, await runtime.run(compile.artifact, runRequest(task, stdin)));
@@ -155,4 +155,4 @@ export async function judge<M extends Metrics>(runtime: Runtime<M>, task: JudgeT
   const versus = (c: Classification, ideal: ComplexityClass) => (c.class ? compareClasses(c.class, ideal) : null);
   const vsIdeal = { time: versus(time, task.complexity.time), memory: versus(memory, task.complexity.memory) };
   return { verdict, compile, tests, failedSize, complexity: { samples, time, memory, vsIdeal } };
-}
+};

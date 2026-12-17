@@ -2,7 +2,7 @@
 import { Worker } from "node:worker_threads";
 import type { WorkerLike } from "./worker-runtime.ts";
 
-export function nodeWorker(entry: URL, workerData: unknown): WorkerLike {
+export const nodeWorker = (entry: URL, workerData: unknown): WorkerLike => {
   const worker = new Worker(entry, { workerData });
   let terminated = false;
   const like: WorkerLike = {
@@ -19,4 +19,4 @@ export function nodeWorker(entry: URL, workerData: unknown): WorkerLike {
   // A thread can also end without an error event (process.exit, a fatal V8 error); `exit` follows every terminate too.
   worker.on("exit", (code) => terminated || like.onerror?.(new Error(`worker exited with code ${code}`)));
   return like;
-}
+};

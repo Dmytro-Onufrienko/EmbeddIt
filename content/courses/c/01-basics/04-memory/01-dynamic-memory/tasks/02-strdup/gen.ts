@@ -1,5 +1,5 @@
 /** A line of n letters. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const letters: string[] = [];
   for (let i = 0; i < n; i++) {
@@ -7,4 +7,5 @@ export default function generate(n: number): string {
     letters.push(String.fromCharCode(97 + ((s >>> 8) % 26)));
   }
   return `${n}\n${letters.join("")}\n`;
-}
+};
+export default generate;

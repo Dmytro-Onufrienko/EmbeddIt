@@ -97,7 +97,7 @@ class Channel {
 }
 
 /** Resolves to "timeout" after `ms`, unless `promise` settles first; `promise` is then left to fail quietly. */
-async function within<T>(promise: Promise<T>, ms: number): Promise<T | "timeout"> {
+const within = async <T>(promise: Promise<T>, ms: number): Promise<T | "timeout"> => {
   promise.catch(() => {});
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -105,7 +105,7 @@ async function within<T>(promise: Promise<T>, ms: number): Promise<T | "timeout"
   } finally {
     clearTimeout(timer);
   }
-}
+};
 
 export type WorkerRuntimeOptions<M extends Metrics> = {
   kind: M["kind"];

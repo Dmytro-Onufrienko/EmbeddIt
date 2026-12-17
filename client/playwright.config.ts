@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 const SERVER_PORT = 3101;
+export const FAKE_AI_PORT = 3102;
 
 export default defineConfig({
   testDir: "e2e",
@@ -12,6 +13,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
+    { command: "node e2e/fake-ai.ts", port: FAKE_AI_PORT, env: { PORT: String(FAKE_AI_PORT) }, reuseExistingServer: !process.env.CI },
     {
       // The server needs PostgreSQL: `pnpm db:up` locally, a service container in CI.
       command: "pnpm --filter server build && node ../server/dist/main.js",
@@ -22,6 +24,9 @@ export default defineConfig({
         JUDGE_WORKERS: "2",
         AUTH_GUEST: "true",
         PUBLIC_URL: `http://localhost:${PORT}`,
+        AI_CHAIN: "local:fake",
+        AI_LOCAL_URL: `http://localhost:${FAKE_AI_PORT}/v1`,
+        AI_DAILY_LIMIT: "3",
       },
       timeout: 300_000,
       reuseExistingServer: !process.env.CI,

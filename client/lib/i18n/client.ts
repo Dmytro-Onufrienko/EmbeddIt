@@ -5,9 +5,9 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "./locales";
 import { MESSAGES } from "./messages";
 
 /** The locale of the current route (/[lang]/…). */
-export function useLocale(): Locale {
+export const useLocale = (): Locale => {
   const { lang } = useParams<{ lang?: string }>();
   return lang && isLocale(lang) ? lang : DEFAULT_LOCALE;
-}
+};
 
 export const useMessages = () => MESSAGES[useLocale()];

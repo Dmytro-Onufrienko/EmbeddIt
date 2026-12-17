@@ -29,7 +29,7 @@ describe("loadTask", () => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
   /** A copy of the sample task with some files replaced ("" deletes). */
-  function sample(changes: Record<string, string>): string {
+  const sample = (changes: Record<string, string>): string => {
     const dir = mkdtempSync(join(tmpdir(), "embeddit-task-"));
     dirs.push(dir);
     cpSync(SAMPLE, dir, { recursive: true });
@@ -38,7 +38,7 @@ describe("loadTask", () => {
       else writeFileSync(join(dir, path), content);
     }
     return dir;
-  }
+  };
   const problems = async (dir: string) => {
     try {
       await loadTask(dir);

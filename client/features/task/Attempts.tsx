@@ -6,7 +6,7 @@ import type { Attempt } from "../../lib/api/types";
 import { useLocale, useMessages } from "../../lib/i18n/client";
 
 /** The learner's past submissions of this task, newest first. `version` changes after each submit. */
-export function Attempts({ task, version }: { task: string; version: number }) {
+export const Attempts = ({ task, version }: { task: string; version: number }) => {
   const m = useMessages();
   const locale = useLocale();
   const [list, setList] = useState<Attempt[]>([]);
@@ -29,4 +29,4 @@ export function Attempts({ task, version }: { task: string; version: number }) {
       </ol>
     </section>
   );
-}
+};

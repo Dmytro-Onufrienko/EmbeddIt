@@ -340,12 +340,12 @@ void embeddit_measure_end(void) { embeddit_host_region(1); }
 #pragma clang attribute pop
 `;
 
-export function supportFiles(): SourceFile[] {
+export const supportFiles = (): SourceFile[] => {
   return [
     { path: `${SUPPORT_DIR}/embeddit.h`, content: HEADER },
     { path: `${SUPPORT_DIR}/support.c`, content: SUPPORT },
   ];
-}
+};
 
 /** Compile flags every program needs for the support code to work. */
 export const SUPPORT_COMPILE_FLAGS = ["-fsanitize=undefined", "-fno-sanitize-recover=all", `-I${SUPPORT_DIR}`];

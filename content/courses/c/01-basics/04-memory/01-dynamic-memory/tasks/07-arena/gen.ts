@@ -1,5 +1,5 @@
 /** an arena of 4096 bytes and n requests, resets and huge sizes. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2424;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -13,4 +13,5 @@ export default function generate(n: number): string {
     else out.push(`a ${rnd(100)}`);
   }
   return `4096 ${n}\n${out.join("\n")}\n`;
-}
+};
+export default generate;

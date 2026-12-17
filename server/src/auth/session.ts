@@ -48,9 +48,9 @@ export class Sessions {
   }
 }
 
-export function readCookie(header: string | undefined, name: string): string | undefined {
+export const readCookie = (header: string | undefined, name: string): string | undefined => {
   for (const pair of header?.split(";") ?? []) {
     const at = pair.indexOf("=");
     if (pair.slice(0, at).trim() === name) return decodeURIComponent(pair.slice(at + 1).trim());
   }
-}
+};

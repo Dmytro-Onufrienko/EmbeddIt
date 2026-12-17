@@ -7,7 +7,7 @@ import { runWasm } from "./run.ts";
 const TIMEOUT = 300_000;
 const LIMITS: Limits = { work: 50_000_000, memoryBytes: 64 << 20, outputBytes: 1 << 20, wallMs: 10_000 };
 
-async function program(source: string, language = "c", extra: Record<string, string> = {}, optimization: OptimizationLevel = "O1") {
+const program = async (source: string, language = "c", extra: Record<string, string> = {}, optimization: OptimizationLevel = "O1") => {
   const main = language === "c" ? "main.c" : "main.cpp";
   const result = await compileWasm(commands as unknown as Toolchain, {
     files: [{ path: main, content: source }, ...Object.entries(extra).map(([path, content]) => ({ path, content }))],
@@ -17,7 +17,7 @@ async function program(source: string, language = "c", extra: Record<string, str
   });
   if (!result.ok) throw new Error(result.log);
   return result.artifact.data;
-}
+};
 
 const exec = async (source: string, stdin = "", limits: Partial<Limits> = {}) =>
   runWasm(await program(source), { stdin, limits: { ...LIMITS, ...limits } });
@@ -298,10 +298,10 @@ int main(void) {
   printf("%d\\n", r); free(a); return 0; }
 `;
 
-  async function measure(solution: string, stdin: string, functionTask = true) {
+  const measure = async (solution: string, stdin: string, functionTask = true) => {
     const wasm = await program(harness, "c", { "solution.c": solution });
     return runWasm(wasm, { stdin, limits: LIMITS, measureRegion: functionTask });
-  }
+  };
 
   test(
     "work, heap and stack cover the call, not reading input or allocating it",

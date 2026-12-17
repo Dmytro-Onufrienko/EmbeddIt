@@ -10,10 +10,10 @@ import { SubmissionsController } from "./submissions.controller.ts";
 import { SubmissionsService } from "./submissions.service.ts";
 
 /** Judges at once: JUDGE_WORKERS, or one per CPU. Each has its own compiler and runner worker threads. */
-function createService(tasks: TasksService): SubmissionsService {
+const createService = (tasks: TasksService): SubmissionsService => {
   const size = Number(process.env.JUDGE_WORKERS) || availableParallelism();
   return new SubmissionsService(new RuntimePool(Array.from({ length: size }, () => createNodeWasmRuntime())), tasks);
-}
+};
 
 @Module({
   imports: [TasksModule, TypeOrmModule.forFeature([Submission])],

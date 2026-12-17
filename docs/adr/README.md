@@ -14,3 +14,4 @@ Format: Context → Decision → Consequences → Alternatives considered.
 | [006](006-workspace-packages.md) | Domain code in workspace packages | Proposed |
 | [007](007-server-side-judging.md) | Server-side judging | Proposed |
 | [008](008-client-and-server.md) | Client and server | Proposed |
+| [009](009-ai-tutor-and-guardrails.md) | AI tutor and guardrails | Proposed |

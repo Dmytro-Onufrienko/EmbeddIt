@@ -1,5 +1,5 @@
 /** A line of n letters without 'z', and 'z' is searched for: the whole line is scanned. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const letters: string[] = [];
   for (let i = 0; i < n; i++) {
@@ -7,4 +7,5 @@ export default function generate(n: number): string {
     letters.push(String.fromCharCode(97 + ((s >>> 8) % 25)));
   }
   return `${n} z\n${letters.join("")}\n`;
-}
+};
+export default generate;

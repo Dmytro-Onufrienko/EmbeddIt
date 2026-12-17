@@ -30,6 +30,15 @@ services:
       SESSION_KEY: ${SESSION_KEY:-}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      # Optional, from .env: the AI tutor's providers (see .env.example).
+      AI_CHAIN: ${AI_CHAIN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_LOCAL_URL: ${AI_LOCAL_URL:-}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-}
     ports:
       - "3001:3001"
     depends_on:

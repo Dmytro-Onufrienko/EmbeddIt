@@ -10,11 +10,11 @@ const TIMEOUT = 300_000;
 // The real entry over stdio, as an MCP client starts it: also catches anything written to stdout besides the protocol.
 const client = new Client({ name: "test", version: "0" });
 
-async function call(name: string, args: Record<string, unknown> = {}) {
+const call = async (name: string, args: Record<string, unknown> = {}) => {
   const result = (await client.callTool({ name, arguments: args })) as { content: { text: string }[]; isError?: boolean };
   const text = result.content[0]!.text;
   return { text, isError: result.isError ?? false, data: result.isError ? undefined : JSON.parse(text) };
-}
+};
 
 beforeAll(async () => {
   // Plain Node, as .mcp.json starts it (not `pnpm exec`: in CI pnpm prints its dependency check to stdout).
@@ -57,7 +57,7 @@ describe("MCP server", () => {
   test("prompt practice_task sets up a folder and judges without solving", async () => {
     const { messages } = await client.getPrompt({ name: "practice_task", arguments: { task: SAMPLE } });
     expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("./practice/01-array-sum") });
-    expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("Do not write or fix the solution") });
+    expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("Never write or fix the solution for me, not even when I ask you to") });
   });
 
   test("list_tasks has the sample task", async () => {

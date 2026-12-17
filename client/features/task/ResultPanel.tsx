@@ -6,7 +6,7 @@ import { useMessages } from "../../lib/i18n/client";
 import styles from "./task.module.css";
 import { TestResultItem } from "./TestResultItem";
 
-function Complexity({ complexity }: { complexity: ComplexityResult }) {
+const Complexity = ({ complexity }: { complexity: ComplexityResult }) => {
   const m = useMessages().task;
   return (
     <p data-testid="complexity">
@@ -22,10 +22,10 @@ function Complexity({ complexity }: { complexity: ComplexityResult }) {
       })}
     </p>
   );
-}
+};
 
 /** The judge's answer: verdict, compiler log or per-test results, complexity, and the solution note after an accepted submit. */
-export function ResultPanel({ result, submitted, solutionNoteHtml }: { result: PublicJudgeResult; submitted: boolean; solutionNoteHtml: string }) {
+export const ResultPanel = ({ result, submitted, solutionNoteHtml }: { result: PublicJudgeResult; submitted: boolean; solutionNoteHtml: string }) => {
   const m = useMessages();
   return (
     <section aria-label={m.task.result} className={styles.result}>
@@ -53,4 +53,4 @@ export function ResultPanel({ result, submitted, solutionNoteHtml }: { result: P
       )}
     </section>
   );
-}
+};

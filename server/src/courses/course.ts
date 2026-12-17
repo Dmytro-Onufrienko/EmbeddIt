@@ -82,35 +82,35 @@ const folders = (dir: string) =>
         .sort()
     : [];
 
-function yaml<T>(file: string, schema: z.ZodType<T>): T {
+const yaml = <T>(file: string, schema: z.ZodType<T>): T => {
   const parsed = schema.safeParse(parse(readFileSync(file, "utf8")));
   if (!parsed.success) throw new Error(`${file}: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
   return parsed.data;
-}
+};
 
 export const titleOf = (dir: string, file: string) => yaml(join(dir, file), titled);
 
 /** A module: `path` is [course, level, section, module], `slug` the same joined with "/". */
 export type ModuleRef = { path: string[]; slug: string; dir: string };
 
-export function modules(): ModuleRef[] {
+export const modules = (): ModuleRef[] => {
   const below = (path: string[]): string[][] => folders(join(COURSES, ...path)).map((name) => [...path, name]);
   return below([])
     .flatMap(below)
     .flatMap(below)
     .flatMap(below)
     .map((path) => ({ path, slug: path.join("/"), dir: join(COURSES, ...path) }));
-}
+};
 
-export function moduleDir(slug: string[]): string {
+export const moduleDir = (slug: string[]): string => {
   if (slug.length !== 4 || !slug.every((s) => SEGMENT.test(s))) throw new ContentNotFound(`not a lesson: ${slug.join("/")}`);
   const dir = join(COURSES, ...slug);
   if (!existsSync(join(dir, "module.yaml"))) throw new ContentNotFound(`not a lesson: ${slug.join("/")}`);
   return dir;
-}
+};
 
 /** `---\ntitle, summary\n---` then the Markdown. Null when the module has no lesson. */
-export function loadLesson(dir: string): Lesson | null {
+export const loadLesson = (dir: string): Lesson | null => {
   if (!existsSync(join(dir, "lesson.en.md"))) return null;
   const lesson = { title: {}, summary: {}, content: {} } as Omit<Lesson, "quiz">;
   for (const locale of LOCALES) {
@@ -124,18 +124,18 @@ export function loadLesson(dir: string): Lesson | null {
     lesson.content[locale] = text.slice(match[0].length).trim();
   }
   return { ...lesson, quiz: existsSync(join(dir, "quiz.yaml")) ? yaml(join(dir, "quiz.yaml"), quizSchema) : null };
-}
+};
 
 export const text = (value: string | Record<Locale, string>, locale: Locale) => (typeof value === "string" ? value : value[locale]);
 
 /** A lesson's ```<lang> run blocks, each with the ```output block right after it, if any. */
-export function examples(markdown: string): { language: string; code: string; expected?: string }[] {
+export const examples = (markdown: string): { language: string; code: string; expected?: string }[] => {
   const found = [...markdown.matchAll(/```(\w+) run\n([\s\S]*?)```\n(?:\s*```output\n([\s\S]*?)```)?/g)];
   return found.map(([, language, code, expected]) => ({ language: language!, code: code!, expected }));
-}
+};
 
 /** Everything wrong with a module's lesson: the format, then each example compiled, run and compared with its output. */
-export async function verifyLesson(dir: string, runtime: Runtime): Promise<string[]> {
+export const verifyLesson = async (dir: string, runtime: Runtime): Promise<string[]> => {
   let lesson: Lesson | null;
   try {
     lesson = loadLesson(dir);
@@ -169,4 +169,4 @@ export async function verifyLesson(dir: string, runtime: Runtime): Promise<strin
     }
   }
   return problems;
-}
+};

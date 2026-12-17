@@ -7,7 +7,7 @@ const LIMITS = { work: 1e8, memoryBytes: 64 << 20, outputBytes: 1 << 20, wallMs:
 const TIMEOUT = 600_000;
 
 /** Fake runtime: the "program" is a function of stdin; records what it was asked to do. */
-function fake(program: (stdin: string) => Partial<RunResult<WasmMetrics>>) {
+const fake = (program: (stdin: string) => Partial<RunResult<WasmMetrics>>) => {
   const calls = { compile: [] as CompileRequest[], run: [] as RunRequest[] };
   const runtime: Runtime<WasmMetrics> = {
     kind: "wasm",
@@ -24,7 +24,7 @@ function fake(program: (stdin: string) => Partial<RunResult<WasmMetrics>>) {
     dispose: () => {},
   };
   return { runtime, calls };
-}
+};
 
 const task = (overrides: Partial<JudgeTask> = {}): JudgeTask => ({
   kind: "stdin",

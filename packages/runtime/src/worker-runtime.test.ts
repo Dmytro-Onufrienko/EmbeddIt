@@ -12,7 +12,7 @@ const TIMEOUT = 600_000;
 const c = (content: string): CompileRequest => ({ files: [{ path: "main.c", content }], language: "c", std: "c17", optimization: "O1" });
 
 /** Fake worker: `reply` answers each message with zero or more replies (`after`: delay in ms). */
-function fakeWorker(log: unknown[], reply: (message: Record<string, unknown>) => unknown) {
+const fakeWorker = (log: unknown[], reply: (message: Record<string, unknown>) => unknown) => {
   const worker: WorkerLike & { alive: boolean } = {
     alive: true,
     onmessage: null,
@@ -30,7 +30,7 @@ function fakeWorker(log: unknown[], reply: (message: Record<string, unknown>) =>
     },
   };
   return worker;
-}
+};
 
 const ARTIFACT_RESULT = { type: "done", result: { ok: true, artifact: { kind: "wasm", data: new Uint8Array([1, 2, 3]) }, diagnostics: [], log: "" } };
 const STARTED = { type: "started" };
@@ -39,7 +39,7 @@ const RUN_RESULT = [STARTED, DONE];
 
 type FakeOptions = { compile?: (m: Record<string, unknown>) => unknown; run?: (m: Record<string, unknown>) => unknown; compileTimeLimitMs?: number; runStartLimitMs?: number; idleUnloadMs?: number };
 
-function fakeRuntime(options: FakeOptions = {}) {
+const fakeRuntime = (options: FakeOptions = {}) => {
   const log = { compile: [] as Record<string, unknown>[], run: [] as Record<string, unknown>[], spawned: { compile: 0, run: 0 } };
   const runtime = new WorkerRuntime<WasmMetrics>({
     kind: "wasm",
@@ -56,7 +56,7 @@ function fakeRuntime(options: FakeOptions = {}) {
     },
   });
   return { runtime, log };
-}
+};
 
 const artifact = (): Artifact => ({ kind: "wasm", data: new Uint8Array([0, 97, 115, 109]) });
 const request = (wallMs = 1000): RunRequest => ({ stdin: "", limits: { ...LIMITS, wallMs } });

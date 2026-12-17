@@ -1,5 +1,5 @@
 /** A config file of n lines "bit state". */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const next = () => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -8,4 +8,5 @@ export default function generate(n: number): string {
   const lines: string[] = [];
   for (let i = 0; i < n; i++) lines.push(`${next() % 32} ${next() % 2}`);
   return `0000ffff 1\n${lines.join("\n")}\n`;
-}
+};
+export default generate;

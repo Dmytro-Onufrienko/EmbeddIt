@@ -4,7 +4,7 @@ import { Markdown } from "../../components/Markdown";
 import { useMessages } from "../../lib/i18n/client";
 
 /** Hints, each collapsed until the learner opens it. */
-export function Hints({ hints }: { hints: { title: string; html: string }[] }) {
+export const Hints = ({ hints }: { hints: { title: string; html: string }[] }) => {
   const m = useMessages().task;
   return (
     <section aria-label={m.hints}>
@@ -16,4 +16,4 @@ export function Hints({ hints }: { hints: { title: string; html: string }[] }) {
       ))}
     </section>
   );
-}
+};

@@ -10,10 +10,11 @@ const load = cache(async (params: PageProps<"/[lang]/tasks/[...slug]">["params"]
   return pageTask(slug, lang);
 });
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/tasks/[...slug]">): Promise<Metadata> {
+export const generateMetadata = async ({ params }: PageProps<"/[lang]/tasks/[...slug]">): Promise<Metadata> => {
   return { title: `${(await load(params)).title} · EmbeddIt` };
-}
+};
 
-export default async function TaskPage({ params }: PageProps<"/[lang]/tasks/[...slug]">) {
+const TaskPage = async ({ params }: PageProps<"/[lang]/tasks/[...slug]">) => {
   return <TaskView task={await load(params)} />;
-}
+};
+export default TaskPage;

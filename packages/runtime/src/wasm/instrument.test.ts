@@ -10,17 +10,17 @@ import { BUDGET_EXPORT, DEPTH_EXCEEDED_EXPORT, DEPTH_EXPORT, DEPTH_LIMIT_EXPORT,
 const COMPILE_TIMEOUT = 120_000;
 type Bytes = Uint8Array<ArrayBuffer>;
 
-async function compile(source: string, flags: string[] = []): Promise<Bytes> {
+const compile = async (source: string, flags: string[] = []): Promise<Bytes> => {
   const out = await commands.clang(
     ["-O1", "-Wl,--export=__stack_pointer", "-Wl,-z,stack-size=8388608", ...flags, "main.c", "-o", "main.wasm"],
     { "main.c": source },
   );
   return out!["main.wasm"] as Bytes;
-}
+};
 
 type Run = { stdout: string; work: bigint; stackPeak: number; trapped: boolean };
 
-async function run(wasm: Bytes, stdin: string, budget?: bigint): Promise<Run> {
+const run = async (wasm: Bytes, stdin: string, budget?: bigint): Promise<Run> => {
   const dir = mkdtempSync(join(tmpdir(), "ei-instr-"));
   const fds: number[] = [];
   try {
@@ -48,7 +48,7 @@ async function run(wasm: Bytes, stdin: string, budget?: bigint): Promise<Run> {
     fds.forEach((fd) => closeSync(fd));
     rmSync(dir, { recursive: true, force: true });
   }
-}
+};
 
 // ---------- hand-built modules for exact counts ----------
 
@@ -83,7 +83,7 @@ type Func = { type: number; locals?: [number, number][]; body: number[] };
  * A module with: type 0 = () -> (), type 1 = (i32) -> (); an exported mutable i32 global
  * "__stack_pointer" (index 0, value 1000); one memory page; a funcref table holding every function.
  */
-function build(funcs: Func[], extra: { datacount?: boolean; data?: number[]; tag?: boolean } = {}): Bytes {
+const build = (funcs: Func[], extra: { datacount?: boolean; data?: number[]; tag?: boolean } = {}): Bytes => {
   const body = [
     0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
     ...sec(1, vec([[0x60, 0x00, 0x00], [0x60, 0x01, I32, 0x00]])),
@@ -102,15 +102,15 @@ function build(funcs: Func[], extra: { datacount?: boolean; data?: number[]; tag
     ...(extra.data ? sec(11, vec([[0x01, ...u(extra.data.length), ...extra.data]])) : []),
   ];
   return new Uint8Array(body);
-}
+};
 
-async function exec(module: Bytes, func: string, ...args: number[]) {
+const exec = async (module: Bytes, func: string, ...args: number[]) => {
   const wasm = instrument(module);
   const instance = await WebAssembly.instantiate(await WebAssembly.compile(wasm), {});
   const e = instance.exports as Record<string, WebAssembly.Global & ((...a: number[]) => void)>;
   e[func]!(...args);
   return { work: e[WORK_EXPORT]!.value as bigint, minSp: (e[MIN_SP_EXPORT]!.value as number) >>> 0 };
-}
+};
 
 describe("exact counts on hand-built modules", () => {
   test("loop back-edges count every iteration: entry + 3 iterations", async () => {

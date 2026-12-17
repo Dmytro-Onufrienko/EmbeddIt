@@ -13,6 +13,6 @@ export const RUNTIME_ASSETS = {
 export type RuntimeAssetName = keyof typeof RUNTIME_ASSETS;
 
 /** Base URL of a runtime's files, e.g. "/rt/clang/22.0.0-git20542-10/". */
-export function runtimeAssetUrl(name: RuntimeAssetName): string {
+export const runtimeAssetUrl = (name: RuntimeAssetName): string => {
   return `/rt/${name}/${RUNTIME_ASSETS[name].version}/`;
-}
+};

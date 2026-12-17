@@ -1,7 +1,7 @@
 import styles from "./code-editor.module.css";
 
 /** One tab per file above the editor; read-only files are marked. */
-export function FileTabs({ files, active, onSelect, readOnlyLabel }: { files: { path: string; readOnly: boolean }[]; active: string; onSelect: (path: string) => void; readOnlyLabel: string }) {
+export const FileTabs = ({ files, active, onSelect, readOnlyLabel }: { files: { path: string; readOnly: boolean }[]; active: string; onSelect: (path: string) => void; readOnlyLabel: string }) => {
   return (
     <div role="tablist" className={styles.tabs}>
       {files.map((f) => (
@@ -12,4 +12,4 @@ export function FileTabs({ files, active, onSelect, readOnlyLabel }: { files: { 
       ))}
     </div>
   );
-}
+};

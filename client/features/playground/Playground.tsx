@@ -15,7 +15,7 @@ const STARTER: Record<string, string> = {
 
 type Outcome = { type: "ran"; result: RunResult } | { type: "compile-error" };
 
-export function Playground() {
+export const Playground = () => {
   const m = useMessages();
   const p = m.playground;
   const [languageId, setLanguageId] = useState("c");
@@ -28,7 +28,7 @@ export function Playground() {
   const [log, setLog] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
-  async function run() {
+  const run = async () => {
     setOutcome(null);
     await withRuntime(async (runtime, step) => {
       step(p.compiling);
@@ -39,7 +39,7 @@ export function Playground() {
       step(p.running);
       setOutcome({ type: "ran", result: await runtime.run(compiled.artifact, { stdin, limits: DEFAULT_LIMITS }) });
     });
-  }
+  };
 
   return (
     <>
@@ -91,4 +91,4 @@ export function Playground() {
       )}
     </>
   );
-}
+};

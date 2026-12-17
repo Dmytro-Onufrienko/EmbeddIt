@@ -5,6 +5,6 @@ import { WorkerRuntime } from "../worker-runtime.ts";
 
 const entry = new URL("./node.worker.ts", import.meta.url);
 
-export function createNodeWasmRuntime(options: { compileTimeLimitMs?: number } = {}): WorkerRuntime<WasmMetrics> {
+export const createNodeWasmRuntime = (options: { compileTimeLimitMs?: number } = {}): WorkerRuntime<WasmMetrics> => {
   return new WorkerRuntime<WasmMetrics>({ ...options, kind: "wasm", compileWorker: () => nodeWorker(entry, "compile"), runWorker: () => nodeWorker(entry, "run") });
-}
+};

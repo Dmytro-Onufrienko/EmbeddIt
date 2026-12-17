@@ -4,13 +4,13 @@ export type GitHubUser = { id: number; login: string; name: string | null; avata
 
 export const githubConfigured = () => Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 
-export function authorizeUrl(redirectUri: string, state: string): string {
+export const authorizeUrl = (redirectUri: string, state: string): string => {
   const query = new URLSearchParams({ client_id: process.env.GITHUB_CLIENT_ID!, redirect_uri: redirectUri, state, scope: "read:user" });
   return `https://github.com/login/oauth/authorize?${query}`;
-}
+};
 
 /** OAuth code → access token → the GitHub account. */
-export async function githubUser(code: string): Promise<GitHubUser> {
+export const githubUser = async (code: string): Promise<GitHubUser> => {
   const response = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
     headers: { accept: "application/json", "content-type": "application/json" },
@@ -23,4 +23,4 @@ export async function githubUser(code: string): Promise<GitHubUser> {
   });
   if (!user.ok) throw new UnauthorizedException("GitHub sign-in failed");
   return (await user.json()) as GitHubUser;
-}
+};

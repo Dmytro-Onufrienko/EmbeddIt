@@ -1,5 +1,5 @@
 /** n telemetry lines from about n distinct six-digit sensors; every 16th line is corrupted. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const next = () => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -12,4 +12,5 @@ export default function generate(n: number): string {
     lines.push(i % 16 === 15 ? `${id} ${time}` : `${id} ${time} ${(next() % 2000) - 1000}`);
   }
   return `${lines.join("\n")}\n`;
-}
+};
+export default generate;

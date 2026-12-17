@@ -49,7 +49,7 @@ const RESERVED = /^(__embeddit|embeddit_|__wrap_|__real_|__ubsan_|__ei_)/;
 
 const supportObjects = new WeakMap<Toolchain, Promise<Uint8Array>>();
 
-async function supportObject(toolchain: Toolchain): Promise<Uint8Array> {
+const supportObject = async (toolchain: Toolchain): Promise<Uint8Array> => {
   let object = supportObjects.get(toolchain);
   if (!object) {
     object = (async () => {
@@ -61,9 +61,9 @@ async function supportObject(toolchain: Toolchain): Promise<Uint8Array> {
     object.catch(() => supportObjects.delete(toolchain));
   }
   return object;
-}
+};
 
-export function toTree(files: { path: string; content: string | Uint8Array }[]): Tree {
+export const toTree = (files: { path: string; content: string | Uint8Array }[]): Tree => {
   const root: Tree = {};
   for (const { path, content } of files) {
     const parts = path.split("/");
@@ -72,19 +72,19 @@ export function toTree(files: { path: string; content: string | Uint8Array }[]):
     dir[parts.at(-1)!] = content;
   }
   return root;
-}
+};
 
 const failure = (message: string, log = message): CompileResult => ({ ok: false, diagnostics: [{ severity: "error", message }], log });
 
 /** Rewrites clashes with support code into a message the learner can act on. */
-function explainReserved(diagnostics: Diagnostic[]): Diagnostic[] {
+const explainReserved = (diagnostics: Diagnostic[]): Diagnostic[] => {
   return diagnostics.map((d) => {
     const symbol = /^duplicate symbol: (\S+)/.exec(d.message)?.[1];
     return symbol && RESERVED.test(symbol) ? { ...d, message: `'${symbol}' is a name reserved by EmbeddIt; rename it` } : d;
   });
-}
+};
 
-export async function compileWasm(toolchain: Toolchain, request: CompileRequest): Promise<CompileResult> {
+export const compileWasm = async (toolchain: Toolchain, request: CompileRequest): Promise<CompileResult> => {
   const pathProblem = validateSourceFiles(request.files);
   if (pathProblem) return failure(pathProblem);
   const languageProblem = checkLanguage(request);
@@ -171,4 +171,4 @@ export async function compileWasm(toolchain: Toolchain, request: CompileRequest)
     throw error;
   }
   return { ok: true, artifact: { kind: "wasm", data }, diagnostics: parseDiagnostics(log), log: cleanLog(log) };
-}
+};

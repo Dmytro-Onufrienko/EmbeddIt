@@ -8,8 +8,8 @@ type WithoutArtifact<T> = T extends { compile: infer C } ? Omit<T, "compile"> & 
  */
 export type PublicJudgeResult = WithoutArtifact<JudgeResult>;
 
-export function publicResult(result: JudgeResult): PublicJudgeResult {
+export const publicResult = (result: JudgeResult): PublicJudgeResult => {
   const { compile, ...rest } = result;
   const { ok, diagnostics, log } = compile;
   return { ...rest, compile: { ok, diagnostics, log } } as PublicJudgeResult;
-}
+};

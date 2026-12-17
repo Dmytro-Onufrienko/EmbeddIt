@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
+import { ChatDrawer } from "../../../../features/chat/ChatDrawer";
 import { LessonContent } from "../../../../features/lesson/LessonContent";
 import { Quiz } from "../../../../features/lesson/Quiz";
 import { progress } from "../../../../lib/api/progress";
@@ -13,11 +14,11 @@ const load = cache(async (params: PageProps<"/[lang]/lessons/[...slug]">["params
   return { lang, m, lesson: await serverGet<LessonPage>(`/lessons/${slug.map(encodeURIComponent).join("/")}?lang=${lang}`) };
 });
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/lessons/[...slug]">): Promise<Metadata> {
+export const generateMetadata = async ({ params }: PageProps<"/[lang]/lessons/[...slug]">): Promise<Metadata> => {
   return { title: `${(await load(params)).lesson.title} · EmbeddIt` };
-}
+};
 
-export default async function Lesson({ params }: PageProps<"/[lang]/lessons/[...slug]">) {
+const Lesson = async ({ params }: PageProps<"/[lang]/lessons/[...slug]">) => {
   const [{ lang, m, lesson }, done] = await Promise.all([load(params), progress()]);
   return (
     <article>
@@ -42,6 +43,8 @@ export default async function Lesson({ params }: PageProps<"/[lang]/lessons/[...
           </ol>
         </section>
       )}
+      <ChatDrawer page={{ kind: "lesson", slug: lesson.slug }} />
     </article>
   );
-}
+};
+export default Lesson;

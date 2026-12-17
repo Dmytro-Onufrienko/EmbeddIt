@@ -1,5 +1,5 @@
 /** n readings in [-1000, 1000), then the end marker 0. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const values: number[] = [];
   for (let i = 0; i < n; i++) {
@@ -7,4 +7,5 @@ export default function generate(n: number): string {
     values.push(((s >>> 8) % 2000) - 1000 || 1);
   }
   return `${values.join(" ")} 0\n`;
-}
+};
+export default generate;

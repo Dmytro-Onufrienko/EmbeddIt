@@ -26,3 +26,19 @@ export const attempts = (task: string) => api<Attempt[]>(`/submissions?task=${en
 export const checkQuiz = (lesson: string, answers: number[][], lang: string) => api<QuizResult>(`/quizzes?lang=${lang}`, post({ lesson, answers }));
 export const signInAsGuest = () => api<null>("/auth/guest", post());
 export const signOut = () => api<null>("/auth/logout", post());
+
+export class ChatError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`chat: HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+/** Asks the AI tutor; the answer streams in as text. 401 not signed in, 429 the daily limit, 503 no provider. */
+export async function askChat(body: { locale: string; page: { kind: "lesson" | "task"; slug: string }; code?: string; verdict?: string; history: { role: "user" | "assistant"; content: string }[]; question: string }) {
+  const response = await fetch("/api/chat", post(body));
+  if (!response.ok || !response.body) throw new ChatError(response.status);
+  return response.body.pipeThrough(new TextDecoderStream());
+}

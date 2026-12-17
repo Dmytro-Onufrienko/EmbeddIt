@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
+import { ChatDrawer } from "../../../../features/chat/ChatDrawer";
 import { LessonContent } from "../../../../features/lesson/LessonContent";
 import { Quiz } from "../../../../features/lesson/Quiz";
 import { progress } from "../../../../lib/api/progress";
@@ -42,6 +43,7 @@ export default async function Lesson({ params }: PageProps<"/[lang]/lessons/[...
           </ol>
         </section>
       )}
+      <ChatDrawer page={{ kind: "lesson", slug: lesson.slug }} />
     </article>
   );
 }

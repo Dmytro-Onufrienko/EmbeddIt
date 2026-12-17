@@ -10,6 +10,7 @@ import { LessonCompletion } from "./lesson-completion.entity.ts";
 @Module({
   imports: [TasksModule, TypeOrmModule.forFeature([LessonCompletion, Submission])],
   controllers: [CoursesController],
+  exports: [CoursesService],
   providers: [{ provide: CoursesService, useFactory: (tasks: TasksService) => new CoursesService(tasks), inject: [TasksService] }],
 })
 export class CoursesModule {}

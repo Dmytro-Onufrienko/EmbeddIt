@@ -16,6 +16,7 @@ Learn C, C++, Rust and embedded development right in the browser: lessons, tasks
 client/      Next.js: app/ (routes), features/ (task, playground), components/, lib/ (api, i18n)
 server/      NestJS
   src/courses/      courses, levels, modules, lessons and quizzes; GET /courses, /lessons, POST /quizzes, GET /progress
+  src/chat/         the AI tutor: POST /chat, providers, guardrails, evals
   src/tasks/        task format, loader, catalog, task check; GET /tasks
   src/submissions/  POST /submissions (judged on hidden tests, stored), history, solved tasks
   src/auth/         PASETO sessions, GitHub OAuth, guest sign-in
@@ -55,6 +56,10 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
 CI runs the same checks on every push and pull request.
+
+## AI tutor
+
+Lesson and task pages have an AI tutor (`server/src/chat`, [ADR-009](docs/adr/009-ai-tutor-and-guardrails.md)): hints, not solutions; it never sees hidden tests or references. It needs a provider key in `.env` (see `.env.example`; free tiers work, or `local` for Ollama). Guardrail evals with a live model: `pnpm --filter server eval`.
 
 ## MCP server
 

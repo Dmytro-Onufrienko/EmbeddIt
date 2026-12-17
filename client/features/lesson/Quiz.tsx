@@ -11,7 +11,7 @@ import { useLocale, useMessages } from "../../lib/i18n/client";
 const Inline = ({ text }: { text: string }) => <span dangerouslySetInnerHTML={{ __html: marked.parseInline(text, { async: false }) }} />;
 
 /** "Check yourself": the server checks the answers and, for a signed-in learner, marks the lesson done. */
-export function Quiz({ lesson, questions }: { lesson: string; questions: QuizQuestion[] }) {
+export const Quiz = ({ lesson, questions }: { lesson: string; questions: QuizQuestion[] }) => {
   const m = useMessages().lesson;
   const locale = useLocale();
   const router = useRouter();
@@ -19,12 +19,12 @@ export function Quiz({ lesson, questions }: { lesson: string; questions: QuizQue
   const [result, setResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  function choose(q: number, option: number, multiple: boolean) {
+  const choose = (q: number, option: number, multiple: boolean) => {
     setResult(null);
     setAnswers((all) => all.map((a, i) => (i !== q ? a : multiple ? (a.includes(option) ? a.filter((x) => x !== option) : [...a, option]) : [option])));
-  }
+  };
 
-  async function check() {
+  const check = async () => {
     setError(null);
     try {
       const checked = await checkQuiz(lesson, answers, locale);
@@ -33,7 +33,7 @@ export function Quiz({ lesson, questions }: { lesson: string; questions: QuizQue
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }
+  };
 
   return (
     <section aria-label={m.quiz} className="quiz">
@@ -69,4 +69,4 @@ export function Quiz({ lesson, questions }: { lesson: string; questions: QuizQue
       )}
     </section>
   );
-}
+};

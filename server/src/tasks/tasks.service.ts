@@ -24,11 +24,11 @@ export type TaskPage = TaskSummary & {
   run: Omit<JudgeTask, "complexity">;
 };
 
-export function locale(value: unknown): Locale {
+export const locale = (value: unknown): Locale => {
   if (value === undefined) return "en";
   if (typeof value === "string" && (LOCALES as readonly string[]).includes(value)) return value as Locale;
   throw new BadRequestException(`lang must be one of: ${LOCALES.join(", ")}`);
-}
+};
 
 /** The course content on disk. It ships with the server, so a loaded task is kept for the life of the process. */
 @Injectable()

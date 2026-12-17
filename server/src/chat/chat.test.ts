@@ -92,7 +92,7 @@ describe("ChatController", () => {
   const request = { userId: "u1" } as SignedInRequest;
   const statusOf = (promise: Promise<unknown>) => promise.then(() => 200, (e: unknown) => (e as HttpException).getStatus());
 
-  function setup(answer: string | null, allowed = true) {
+  const setup = (answer: string | null, allowed = true) => {
     const calls: string[] = [];
     const chat = {
       page: async () => ({ kind: "task" as const, title: "T", text: "S" }),
@@ -107,7 +107,7 @@ describe("ChatController", () => {
       set: (h: Record<string, string>) => (Object.assign(headers, h), response),
     });
     return { controller: new ChatController(chat), response: response as never, sent, headers, calls };
-  }
+  };
 
   test("an answer streams as text and counts against the limit", async () => {
     const { controller, response, sent, headers, calls } = setup("Look at line 3.");

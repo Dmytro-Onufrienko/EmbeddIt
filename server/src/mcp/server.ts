@@ -23,7 +23,7 @@ const isLocale = (value: string): value is (typeof LOCALES)[number] => (LOCALES 
 const slug = z.string().describe("Task slug <course>/<level>/<section>/<module>/<task>, as list_tasks gives it");
 const load = (s: string) => loadTask(taskDir(s.split("/")));
 
-export function createServer(runtime: Runtime): McpServer {
+export const createServer = (runtime: Runtime): McpServer => {
   const server = new McpServer({ name: "embeddit", version: "0.1.0" });
 
   server.registerTool("list_tasks", { description: "Every task in the course content, with its title, kind, language and difficulty. Broken tasks are listed with their problems." }, async () =>
@@ -314,4 +314,4 @@ Then call verify_task on the new slug and fix the task until it returns ok.`,
   );
 
   return server;
-}
+};

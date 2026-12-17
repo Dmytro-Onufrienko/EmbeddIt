@@ -25,7 +25,7 @@ export type CodeEditorProps = {
   height?: string;
 };
 
-export default function MonacoEditor({ value, onChange, language, file, diagnostics, readOnly = false, height = "24rem" }: CodeEditorProps) {
+const MonacoEditor = ({ value, onChange, language, file, diagnostics, readOnly = false, height = "24rem" }: CodeEditorProps) => {
   const mounted = useRef<{ monaco: Monaco; editor: monacoTypes.editor.IStandaloneCodeEditor } | null>(null);
   useEffect(() => {
     if (mounted.current) showDiagnostics(mounted.current.monaco, mounted.current.editor, file, diagnostics);
@@ -45,4 +45,5 @@ export default function MonacoEditor({ value, onChange, language, file, diagnost
       options={{ minimap: { enabled: false }, fontSize: 15, scrollBeyondLastLine: false, tabSize: 4, ariaLabel: "Code editor", readOnly }}
     />
   );
-}
+};
+export default MonacoEditor;

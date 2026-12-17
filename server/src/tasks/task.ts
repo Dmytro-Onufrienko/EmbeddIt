@@ -119,22 +119,22 @@ export class TaskError extends Error {
 }
 
 /** Relative paths of all files under `dir` (dot files skipped). */
-function filesIn(dir: string, prefix = ""): string[] {
+const filesIn = (dir: string, prefix = ""): string[] => {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => !name.startsWith("."))
     .flatMap((name) => (statSync(join(dir, name)).isDirectory() ? filesIn(join(dir, name), `${prefix}${name}/`) : [`${prefix}${name}`]));
-}
+};
 
 /** `---\ntitle: …\n---\n` front matter, then the body. */
-export function frontMatter(text: string): Text {
+export const frontMatter = (text: string): Text => {
   const match = /^---\n([\s\S]*?)\n---\n?/.exec(text);
   if (!match) return { content: text.trim() };
   const data = parse(match[1]!) as { title?: unknown } | null;
   return { title: typeof data?.title === "string" ? data.title : undefined, content: text.slice(match[0].length).trim() };
-}
+};
 
-function hintSections(text: string): Hint[] | string {
+const hintSections = (text: string): Hint[] | string => {
   const [before = "", ...parts] = text.split(/^## /m);
   if (before.trim()) return 'text before the first "## " section would never be shown';
   const hints = parts.map((s) => {
@@ -143,12 +143,12 @@ function hintSections(text: string): Hint[] | string {
   });
   if (hints.length !== 3 || hints.some((h) => !h.title || !h.body)) return `expected exactly 3 "## " sections with text, found ${hints.length}`;
   return hints;
-}
+};
 
 const KNOWN = new Set(["task.yaml", "gen.ts", "checker.ts", "starter", "reference", "wrong", "hidden", "provided", "tests", ...["statement", "hints", "solution-note"].flatMap((t) => LOCALES.map((l) => `${t}.${l}.md`))]);
 
 /** Reads and checks a task folder. Throws TaskError with every problem found. */
-export async function loadTask(dir: string): Promise<Task> {
+export const loadTask = async (dir: string): Promise<Task> => {
   const problems: string[] = [];
   const fail = (message: string) => problems.push(message);
   const has = (path: string) => existsSync(join(dir, path));
@@ -248,4 +248,4 @@ export async function loadTask(dir: string): Promise<Task> {
     generate: config.complexity ? await script<(n: number) => string>("gen.ts") : undefined,
     comparatorImpl: config.comparator.kind === "custom" ? { kind: "custom", check: await script<Checker>("checker.ts") } : (config.comparator as Comparator),
   };
-}
+};

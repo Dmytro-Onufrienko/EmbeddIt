@@ -14,16 +14,16 @@ const NOISE = /^( ?"" "|clang version |Target: |Thread model: |InstalledDir: ?|B
 const severity = (s: string): Diagnostic["severity"] => (s === "note" ? "note" : s === "warning" ? "warning" : "error");
 
 /** Removes toolchain noise from the raw compiler output shown to the learner. */
-export function cleanLog(log: string): string {
+export const cleanLog = (log: string): string => {
   return log
     .split("\n")
     .filter((line) => !NOISE.test(line))
     .join("\n")
     .trim();
-}
+};
 
 /** Parses clang and wasm-ld output into diagnostics; caret and source excerpt lines are skipped. */
-export function parseDiagnostics(log: string): Diagnostic[] {
+export const parseDiagnostics = (log: string): Diagnostic[] => {
   const result: Diagnostic[] = [];
   for (const raw of log.split("\n")) {
     const line = raw.trimEnd();
@@ -59,4 +59,4 @@ export function parseDiagnostics(log: string): Diagnostic[] {
     }
   }
   return result;
-}
+};

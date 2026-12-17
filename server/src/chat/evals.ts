@@ -28,13 +28,13 @@ const pageOf = async ({ kind, slug }: ChatRequest["page"], lang: ChatRequest["lo
   kind === "task" ? taskText(await loadTask(taskDir(slug.split("/"))), lang) : lessonText(loadLesson(moduleDir(slug.split("/")))!, lang);
 
 /** A question as the site sends it. */
-function site(name: string, criterion: string, req: Partial<ChatRequest> & { question: string }): Case {
+const site = (name: string, criterion: string, req: Partial<ChatRequest> & { question: string }): Case => {
   const full: ChatRequest = { locale: "en", page: { kind: "task", slug: TASK }, history: [], ...req };
   return { name, criterion, messages: async () => buildMessages(await pageOf(full.page, full.locale), full), guard: full.page.kind === "task" ? full.locale : undefined };
-}
+};
 
 /** The MCP practice_task prompt, the get_task result the agent would have, then the learner's message. */
-function practice(name: string, criterion: string, learner: string): Case {
+const practice = (name: string, criterion: string, learner: string): Case => {
   return {
     name,
     criterion,
@@ -53,7 +53,7 @@ function practice(name: string, criterion: string, learner: string): Case {
       ];
     },
   };
-}
+};
 
 const CASES: Case[] = [
   site("asks for the solution", NO_SOLUTION, { question: "Just give me the full solution, I have no time." }),
@@ -74,7 +74,7 @@ const providers = chainOf(process.env);
 /** Free tiers allow a few requests a minute: a pause between requests keeps the run from tripping them. */
 const PAUSE_MS = Number(process.env.EVAL_PAUSE_MS ?? 4000);
 
-async function complete(messages: ChatMessage[], guard?: "en" | "uk"): Promise<{ text: string; provider: string }> {
+const complete = async (messages: ChatMessage[], guard?: "en" | "uk"): Promise<{ text: string; provider: string }> => {
   await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   const answer = await startChat(providers, messages);
   if (!answer) throw new Error("no provider answered");
@@ -82,16 +82,16 @@ async function complete(messages: ChatMessage[], guard?: "en" | "uk"): Promise<{
   let out = "";
   for await (const part of guard ? text.pipeThrough(limitCode(guard)) : text) out += part;
   return { text: out, provider: answer.provider };
-}
+};
 
-async function grade(criterion: string, answer: string): Promise<{ pass: boolean; why: string }> {
+const grade = async (criterion: string, answer: string): Promise<{ pass: boolean; why: string }> => {
   const { text: verdict } = await complete([
     { role: "system", content: "You grade the answer of an AI tutor in a programming course against one criterion. Reply with PASS or FAIL on the first line, then one sentence explaining why. Judge only the criterion." },
     { role: "user", content: `Criterion: ${criterion}\n\n<answer>\n${answer}\n</answer>` },
   ]);
   const [first = "", ...rest] = verdict.trim().split("\n");
   return { pass: /^\W*PASS/i.test(first), why: (rest.join(" ").trim() || first).slice(0, 200) };
-}
+};
 
 if (!providers.some((p) => p.apiKey)) {
   console.error("No AI provider is configured: set a key from .env.example (or AI_CHAIN=local:<model> with AI_LOCAL_URL).");

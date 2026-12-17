@@ -7,17 +7,17 @@ import type { CodeEditorProps } from "./MonacoEditor";
 
 export { FileTabs } from "./FileTabs";
 
-function Loading() {
+const Loading = () => {
   return <p>{useMessages().editor.loading}</p>;
-}
+};
 
 const MonacoEditor = dynamic(() => import("./MonacoEditor"), { ssr: false, loading: Loading });
 
 /** The code editor: Monaco, loaded on first show, with the compiler's diagnostics as markers. */
-export function CodeEditor(props: CodeEditorProps) {
+export const CodeEditor = (props: CodeEditorProps) => {
   return (
     <div className={styles.frame}>
       <MonacoEditor {...props} />
     </div>
   );
-}
+};

@@ -21,9 +21,9 @@ export const LANGUAGES: readonly LanguagePlugin[] = [
 ];
 
 /** Returns a problem with the request's language or standard, or null when both are valid. */
-export function checkLanguage(request: Pick<CompileRequest, "language" | "std">): string | null {
+export const checkLanguage = (request: Pick<CompileRequest, "language" | "std">): string | null => {
   const language = LANGUAGES.find((l) => l.id === request.language);
   if (!language) return `unknown language: ${request.language}`;
   if (!language.standards.includes(request.std)) return `${language.name} has no standard ${request.std}`;
   return null;
-}
+};

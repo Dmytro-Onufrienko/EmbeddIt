@@ -8,7 +8,7 @@ const read = async (stream: ReadableStream<Uint8Array>) => new Response(stream).
 const messages = [{ role: "user" as const, content: "hi" }];
 
 /** A fetch that answers per provider host: a Response, an error to throw, or "hang" (never answers until aborted). */
-function fakeFetch(plan: Record<string, Response | Error | "hang">) {
+const fakeFetch = (plan: Record<string, Response | Error | "hang">) => {
   const calls: string[] = [];
   const fn = (async (url: string | URL | Request, init?: RequestInit) => {
     const host = new URL(String(url)).hostname.split(".")[0]!;
@@ -19,7 +19,7 @@ function fakeFetch(plan: Record<string, Response | Error | "hang">) {
     return step ?? new Response("not found", { status: 404 });
   }) as typeof fetch;
   return { fn, calls };
-}
+};
 
 afterEach(resetBreaker);
 

@@ -19,7 +19,7 @@ import { ResultPanel } from "./ResultPanel";
 
 type Mode = "run" | "submit";
 
-export function TaskView({ task }: { task: PageTask }) {
+export const TaskView = ({ task }: { task: PageTask }) => {
   const m = useMessages().task;
   const locale = useLocale();
   const language = LANGUAGES.find((l) => l.id === task.run.language)!;
@@ -35,7 +35,7 @@ export function TaskView({ task }: { task: PageTask }) {
   // The tutor sees the code as it is now and the last result.
   useEffect(() => setChatContext({ code: codeOf(code), verdict: outcome ? verdictOf(outcome.result) : "" }), [code, outcome]);
 
-  async function check(mode: Mode) {
+  const check = async (mode: Mode) => {
     setOutcome(null);
     // Run: visible tests in the browser, instantly. Submit: every test on the server, which keeps the hidden ones.
     const result =
@@ -54,7 +54,7 @@ export function TaskView({ task }: { task: PageTask }) {
     setDiagnostics(result.compile.diagnostics);
     setOutcome({ mode, result });
     if (mode === "submit") setSubmitted((n) => n + 1);
-  }
+  };
 
   return (
     <>
@@ -92,4 +92,4 @@ export function TaskView({ task }: { task: PageTask }) {
       <ChatDrawer page={{ kind: "task", slug: task.slug }} />
     </>
   );
-}
+};

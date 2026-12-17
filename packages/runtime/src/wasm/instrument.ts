@@ -114,10 +114,10 @@ class Writer {
 }
 
 /** Value types in type and local declarations are single bytes, except typed references (not supported). */
-function valueType(r: Reader) {
+const valueType = (r: Reader) => {
   const t = r.byte();
   if (t === 0x63 || t === 0x64) throw new InstrumentError("typed function references are not supported");
-}
+};
 
 /** Fixed part of a frame's cost in depth units (return address, frame header), on top of params + locals. */
 export const FRAME_BASE = 8;
@@ -149,16 +149,16 @@ const name = (s: string) => {
   const bytes = new TextEncoder().encode(s);
   return [...leb(bytes.length), ...bytes];
 };
-function section(id: number, body: ArrayLike<number> & { length: number }): Uint8Array<ArrayBuffer> {
+const section = (id: number, body: ArrayLike<number> & { length: number }): Uint8Array<ArrayBuffer> => {
   const w = new Writer();
   w.bytes([id, ...leb(body.length)]);
   w.bytes(body);
   return w.result();
-}
+};
 
 type Section = { id: number; start: number; end: number; headerStart: number };
 
-function readSections(wasm: Uint8Array): Section[] {
+const readSections = (wasm: Uint8Array): Section[] => {
   const magic = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
   if (wasm.length < 8 || magic.some((b, i) => wasm[i] !== b)) throw new InstrumentError("not a WebAssembly 1.0 module");
   const r = new Reader(wasm, 8);
@@ -172,24 +172,24 @@ function readSections(wasm: Uint8Array): Section[] {
     sections.push({ id, start, end: r.pos, headerStart });
   }
   return sections;
-}
+};
 
-function skipBlockType(r: Reader) {
+const skipBlockType = (r: Reader) => {
   r.skipLeb(5); // s33: empty (0x40), a value type, or a type index
-}
+};
 
-function skipLimits(r: Reader) {
+const skipLimits = (r: Reader) => {
   const flags = r.byte();
   r.u32();
   if (flags & 1) r.u32();
-}
+};
 
 export type InstrumentOptions = {
   /** Work units added per `memory.copy` / `memory.fill` byte count: len >> shift. Default 4 (len/16). */
   bulkShift?: number;
 };
 
-export function instrument(wasm: Uint8Array, options: InstrumentOptions = {}): Uint8Array<ArrayBuffer> {
+export const instrument = (wasm: Uint8Array, options: InstrumentOptions = {}): Uint8Array<ArrayBuffer> => {
   const bulkShift = options.bulkShift ?? 4;
   if (!Number.isInteger(bulkShift) || bulkShift < 0 || bulkShift > 32) throw new InstrumentError("bulkShift must be an integer 0..32");
   if (!WebAssembly.validate(wasm as Uint8Array<ArrayBuffer>)) throw new InstrumentError("not a valid WebAssembly module");
@@ -417,7 +417,7 @@ export function instrument(wasm: Uint8Array, options: InstrumentOptions = {}): U
   const instrumented = result.result();
   if (!WebAssembly.validate(instrumented)) throw new InstrumentError("internal error: instrumented module is invalid");
   return instrumented;
-}
+};
 
 type Snippets = {
   tick: number[];
@@ -431,7 +431,7 @@ type Snippets = {
 };
 
 /** Copies one function body expression, inserting snippets at loop headers, SP writes and bulk ops. */
-function rewriteExpression(wasm: Uint8Array, r: Reader, out: Writer, s: Snippets) {
+const rewriteExpression = (wasm: Uint8Array, r: Reader, out: Writer, s: Snippets) => {
   let depth = 1;
   while (depth > 0) {
     const start = r.pos;
@@ -546,4 +546,4 @@ function rewriteExpression(wasm: Uint8Array, r: Reader, out: Writer, s: Snippets
     out.bytes(wasm.subarray(start, r.pos));
     if (after) out.bytes(after);
   }
-}
+};

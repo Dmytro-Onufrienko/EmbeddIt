@@ -1,5 +1,5 @@
 /** n sorted ids with repeats. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 1616;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -9,4 +9,5 @@ export default function generate(n: number): string {
   let v = -1000000;
   for (let i = 0; i < n; i++) { v += rnd(3) === 0 ? 1 + rnd(5) : 0; a.push(v); }
   return `${n}\n${a.join(" ")}\n`;
-}
+};
+export default generate;

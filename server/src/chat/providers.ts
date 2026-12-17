@@ -23,7 +23,7 @@ const ENDPOINTS: Record<string, (env: Env) => { baseUrl: string; apiKey?: string
 };
 
 /** The chain entries in order; `apiKey` is empty for a provider whose keys are not set (it is skipped). */
-export function chainOf(env: Env): Provider[] {
+export const chainOf = (env: Env): Provider[] => {
   return (env.AI_CHAIN || DEFAULT_CHAIN).split(",").flatMap((entry) => {
     const [name = "", ...model] = entry.trim().split(":");
     const endpoint = ENDPOINTS[name];
@@ -31,7 +31,7 @@ export function chainOf(env: Env): Provider[] {
     const { baseUrl, apiKey } = endpoint(env);
     return [{ name, model: model.join(":"), baseUrl, apiKey: apiKey ?? "" }];
   });
-}
+};
 
 export const TIMEOUT_MS = 15_000;
 const BREAKER_FAILURES = 3;
@@ -41,17 +41,17 @@ const breaker = new Map<string, { failures: number; openUntil: number }>();
 export const breakerOpen = (p: Provider, now = Date.now()) => (breaker.get(p.name)?.openUntil ?? 0) > now;
 export const resetBreaker = () => breaker.clear();
 
-function recordFailure(p: Provider, now: number) {
+const recordFailure = (p: Provider, now: number) => {
   const state = breaker.get(p.name) ?? { failures: 0, openUntil: 0 };
   state.failures++;
   if (state.failures >= BREAKER_FAILURES) Object.assign(state, { failures: 0, openUntil: now + BREAKER_MS });
   breaker.set(p.name, state);
-}
+};
 
 type Options = { fetch?: typeof fetch; now?: () => number; timeoutMs?: number; maxTokens?: number };
 
 /** Starts a streamed answer with the first provider that produces a token; null when every provider failed. */
-export async function startChat(providers: Provider[], messages: ChatMessage[], options: Options = {}): Promise<{ provider: string; stream: ReadableStream<Uint8Array> } | null> {
+export const startChat = async (providers: Provider[], messages: ChatMessage[], options: Options = {}): Promise<{ provider: string; stream: ReadableStream<Uint8Array> } | null> => {
   const now = options.now ?? Date.now;
   for (const p of providers) {
     if (!p.apiKey || breakerOpen(p, now())) continue;
@@ -64,9 +64,9 @@ export async function startChat(providers: Provider[], messages: ChatMessage[], 
     }
   }
   return null;
-}
+};
 
-async function open(p: Provider, messages: ChatMessage[], { fetch: doFetch = fetch, timeoutMs = TIMEOUT_MS, maxTokens = 1024 }: Options): Promise<ReadableStream<Uint8Array>> {
+const open = async (p: Provider, messages: ChatMessage[], { fetch: doFetch = fetch, timeoutMs = TIMEOUT_MS, maxTokens = 1024 }: Options): Promise<ReadableStream<Uint8Array>> => {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), timeoutMs);
   try {
@@ -80,7 +80,7 @@ async function open(p: Provider, messages: ChatMessage[], { fetch: doFetch = fet
     const tokens = deltas(response.body);
     let first = "";
     while (!first) {
-      const next = await tokens.next();
+      const next = await tokens.read();
       if (next.done) throw new Error(`${p.name}: no answer`);
       first = next.value;
     }
@@ -95,7 +95,7 @@ async function open(p: Provider, messages: ChatMessage[], { fetch: doFetch = fet
           return;
         }
         try {
-          const next = await tokens.next();
+          const next = await tokens.read();
           if (next.done) controller.close();
           else controller.enqueue(encoder.encode(next.value));
         } catch {
@@ -109,26 +109,25 @@ async function open(p: Provider, messages: ChatMessage[], { fetch: doFetch = fet
     abort.abort();
     throw error;
   }
-}
+};
 
-/** Text deltas from an OpenAI-style server-sent event stream. */
-async function* deltas(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
+/** Text deltas from an OpenAI-style server-sent event stream; the stream ends at [DONE]. */
+const deltas = (body: ReadableStream<Uint8Array>): ReadableStreamDefaultReader<string> => {
   let buffer = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) return;
-    buffer += decoder.decode(value, { stream: true });
-    let end: number;
-    while ((end = buffer.indexOf("\n")) >= 0) {
-      const line = buffer.slice(0, end).trim();
-      buffer = buffer.slice(end + 1);
-      if (!line.startsWith("data:")) continue;
-      const data = line.slice(5).trim();
-      if (data === "[DONE]") return;
-      const text = (JSON.parse(data) as { choices?: { delta?: { content?: string | null } }[] }).choices?.[0]?.delta?.content;
-      if (text) yield text;
-    }
-  }
-}
+  const events = new TransformStream<string, string>({
+    transform(chunk, controller) {
+      buffer += chunk;
+      let end: number;
+      while ((end = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, end).trim();
+        buffer = buffer.slice(end + 1);
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") return controller.terminate();
+        const text = (JSON.parse(data) as { choices?: { delta?: { content?: string | null } }[] }).choices?.[0]?.delta?.content;
+        if (text) controller.enqueue(text);
+      }
+    },
+  });
+  return body.pipeThrough(new TextDecoderStream() as unknown as TransformStream<Uint8Array, string>).pipeThrough(events).getReader();
+};

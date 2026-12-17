@@ -1,5 +1,5 @@
 /** n queries on NMEA-like lines with empty fields. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 1414;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -12,4 +12,5 @@ export default function generate(n: number): string {
     out.push(`${rnd(15)} ${1 + rnd(10)}\n${f.join(",")}`);
   }
   return `${n}\n${out.join("\n")}\n`;
-}
+};
+export default generate;

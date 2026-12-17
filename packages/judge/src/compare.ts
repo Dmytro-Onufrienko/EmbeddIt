@@ -45,35 +45,35 @@ const isHigh = (c: number) => c >= 0xd800 && c <= 0xdbff;
 const isLow = (c: number) => c >= 0xdc00 && c <= 0xdfff;
 
 /** At most EXCERPT code units around `center` (0-based), never splitting a surrogate pair; "…" marks cuts. */
-function excerpt(s: string, center = 0): string {
+const excerpt = (s: string, center = 0): string => {
   if (s.length <= EXCERPT) return s;
   let start = Math.max(0, Math.min(center - BEFORE, s.length - (EXCERPT - 2)));
   let end = Math.min(s.length, start + EXCERPT - 2);
   if (start > 0 && isLow(s.charCodeAt(start))) start++;
   if (end < s.length && isHigh(s.charCodeAt(end - 1))) end--;
   return (start > 0 ? "…" : "") + s.slice(start, end) + (end < s.length ? "…" : "");
-}
+};
 
 const lf = (s: string) => s.replace(/\r\n?/g, "\n");
 
 /** Linear trimEnd for spaces and tabs only (a regex like /[ \t]+$/ is quadratic on long space runs). */
-function trimSpaces(line: string): string {
+const trimSpaces = (line: string): string => {
   let end = line.length;
   while (end > 0 && (line.charCodeAt(end - 1) === 32 || line.charCodeAt(end - 1) === 9)) end--;
   return line.slice(0, end);
-}
+};
 
 /** Index (UTF-16) of the first differing character, moved back to the start of a surrogate pair. */
-function firstDifference(a: string, b: string): number {
+const firstDifference = (a: string, b: string): number => {
   let i = 0;
   while (i < a.length && i < b.length && a.charCodeAt(i) === b.charCodeAt(i)) i++;
   if (i > 0 && isLow(a.charCodeAt(i) || b.charCodeAt(i)) && isHigh(a.charCodeAt(i - 1))) i--;
   return i;
-}
+};
 
 const codePoints = (s: string) => Array.from(s).length;
 
-function compareLines(expected: string, actual: string, lenient: boolean): Comparison {
+const compareLines = (expected: string, actual: string, lenient: boolean): Comparison => {
   const prepare = (s: string) => {
     const lines = lf(s).split("\n");
     if (!lenient) return lines;
@@ -98,11 +98,11 @@ function compareLines(expected: string, actual: string, lenient: boolean): Compa
     };
   }
   return { ok: true };
-}
+};
 
 type Token = { text: string; line: number };
 
-function tokenize(s: string): Token[] {
+const tokenize = (s: string): Token[] => {
   const result: Token[] = [];
   let line = 1;
   for (const match of s.matchAll(/\S+|\n/g)) {
@@ -110,9 +110,9 @@ function tokenize(s: string): Token[] {
     else result.push({ text: match[0], line });
   }
   return result;
-}
+};
 
-function compareTokens(expected: string, actual: string, equal: (e: string, a: string) => boolean): Comparison {
+const compareTokens = (expected: string, actual: string, equal: (e: string, a: string) => boolean): Comparison => {
   const [e, a] = [tokenize(lf(expected)), tokenize(lf(actual))];
   for (let i = 0; i < Math.max(e.length, a.length); i++) {
     const [et, at] = [e[i], a[i]];
@@ -130,22 +130,22 @@ function compareTokens(expected: string, actual: string, equal: (e: string, a: s
     };
   }
   return { ok: true };
-}
+};
 
 // Unambiguous alternatives keep both regexes linear on user output (no overlapping \d runs).
 const NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
 const INTEGER = /^[+-]?\d+$/;
 
-function closeEnough(expected: string, actual: string, absolute: number, relative: number): boolean {
+const closeEnough = (expected: string, actual: string, absolute: number, relative: number): boolean => {
   if (expected === actual) return true;
   if (!NUMBER.test(expected) || !NUMBER.test(actual)) return false;
   if (INTEGER.test(expected) && INTEGER.test(actual)) return false;
   const [e, a] = [Number(expected), Number(actual)];
   if (!Number.isFinite(e) || !Number.isFinite(a)) return false;
   return Math.abs(e - a) <= Math.max(absolute, relative * Math.abs(e));
-}
+};
 
-function checkerResult(result: unknown): Comparison {
+const checkerResult = (result: unknown): Comparison => {
   if (typeof result === "object" && result !== null && "ok" in result) {
     if (result.ok === true) return { ok: true };
     if (result.ok === false && "message" in result && typeof result.message === "string" && result.message.trim()) {
@@ -153,9 +153,9 @@ function checkerResult(result: unknown): Comparison {
     }
   }
   throw new Error("custom checker returned a malformed result (expected { ok: true } or { ok: false, message: non-empty })");
-}
+};
 
-export function compareOutput(comparator: Comparator, input: string, expected: string, actual: string): Comparison {
+export const compareOutput = (comparator: Comparator, input: string, expected: string, actual: string): Comparison => {
   switch (comparator.kind) {
     case "lines":
       return compareLines(expected, actual, true);
@@ -173,4 +173,4 @@ export function compareOutput(comparator: Comparator, input: string, expected: s
     case "custom":
       return checkerResult(comparator.check(input, expected, actual));
   }
-}
+};

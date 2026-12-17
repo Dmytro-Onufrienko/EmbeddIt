@@ -7,7 +7,7 @@ import { classify, type ComplexityClass } from "./complexity.ts";
 const TIMEOUT = 600_000;
 const LIMITS = { work: 5e9, memoryBytes: 256 << 20, outputBytes: 1 << 20, wallMs: 60_000 };
 
-async function build(files: Record<string, string>) {
+const build = async (files: Record<string, string>) => {
   const result = await inProcessRuntime.compile({
     files: Object.entries(files).map(([path, content]) => ({ path, content })),
     language: "c",
@@ -16,7 +16,7 @@ async function build(files: Record<string, string>) {
   });
   if (!result.ok) throw new Error(result.log);
   return result.artifact;
-}
+};
 
 /** Deterministic pseudo-random input: n, then n numbers in [0, 10⁶). Math.imul keeps the LCG exact in 32 bits. */
 const input = (n: number, seed = 12345) => {
@@ -29,7 +29,7 @@ const input = (n: number, seed = 12345) => {
   return `${n}\n${values.join(" ")}\n`;
 };
 
-async function measure(wasm: Artifact, sizes: number[], stdin: (n: number) => string, functionTask = false): Promise<{ time: ComplexityClass | null; memory: ComplexityClass | null }> {
+const measure = async (wasm: Artifact, sizes: number[], stdin: (n: number) => string, functionTask = false): Promise<{ time: ComplexityClass | null; memory: ComplexityClass | null }> => {
   const runs = [];
   for (const n of sizes) {
     const r = await inProcessRuntime.run(wasm, { stdin: stdin(n), limits: LIMITS, measureRegion: functionTask });
@@ -40,7 +40,7 @@ async function measure(wasm: Artifact, sizes: number[], stdin: (n: number) => st
     time: classify(runs.map((r) => ({ n: r.n, value: r.work }))).class,
     memory: classify(runs.map((r) => ({ n: r.n, value: r.memory }))).class,
   };
-}
+};
 
 const READ = `int n; if (scanf("%d", &n) != 1) return 1;`;
 const READ_ARRAY = `${READ} int *a = malloc(n * sizeof *a); for (int i = 0; i < n; i++) if (scanf("%d", &a[i]) != 1) return 1;`;

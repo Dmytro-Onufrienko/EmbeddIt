@@ -5,7 +5,7 @@ type Monaco = typeof monacoTypes;
 type Editor = monacoTypes.editor.IStandaloneCodeEditor;
 
 /** clang counts columns in UTF-8 bytes; Monaco in UTF-16 code units (both 1-based). */
-export function utf16Column(line: string, byteColumn: number): number {
+export const utf16Column = (line: string, byteColumn: number): number => {
   const encoder = new TextEncoder();
   let bytes = 0;
   let units = 0;
@@ -15,10 +15,10 @@ export function utf16Column(line: string, byteColumn: number): number {
     units += char.length;
   }
   return units + 1;
-}
+};
 
 /** Shows compiler diagnostics of `file` as markers (squiggles) in the editor. */
-export function showDiagnostics(monaco: Monaco, editor: Editor, file: string, diagnostics: Diagnostic[]): void {
+export const showDiagnostics = (monaco: Monaco, editor: Editor, file: string, diagnostics: Diagnostic[]): void => {
   const model = editor.getModel();
   if (!model) return;
   const severity = { error: monaco.MarkerSeverity.Error, warning: monaco.MarkerSeverity.Warning, note: monaco.MarkerSeverity.Info };
@@ -37,4 +37,4 @@ export function showDiagnostics(monaco: Monaco, editor: Editor, file: string, di
       };
     });
   monaco.editor.setModelMarkers(model, "clang", markers);
-}
+};

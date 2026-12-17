@@ -9,7 +9,7 @@ export const HIDDEN = { en: "[code hidden: the tutor gives hints, not solutions]
 
 const FENCE = /^\s*```/;
 
-export function limitCode(lang: keyof typeof HIDDEN, maxLines = MAX_LINES): TransformStream<string, string> {
+export const limitCode = (lang: keyof typeof HIDDEN, maxLines = MAX_LINES): TransformStream<string, string> => {
   let line = "";
   let midLine = false; // part of the current line was already sent: the rest cannot open a fence
   let block: string[] | null = null; // the lines of an open code block, fences included
@@ -51,4 +51,4 @@ export function limitCode(lang: keyof typeof HIDDEN, maxLines = MAX_LINES): Tran
       if (block) closeBlock(controller);
     },
   });
-}
+};

@@ -1,5 +1,5 @@
 /** Target SOKIL, then n reports from five callsigns with battery levels. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const names = ["SOKIL", "BERKUT", "ORLAN", "KRUK", "LELEKA"];
   const out: string[] = [];
@@ -8,4 +8,5 @@ export default function generate(n: number): string {
     out.push(`${names[(s >>> 8) % names.length]} ${(s >>> 16) % 101}`);
   }
   return `SOKIL ${n}\n${out.join("\n")}\n`;
-}
+};
+export default generate;

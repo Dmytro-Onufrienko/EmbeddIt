@@ -9,7 +9,7 @@ import { useMessages } from "../../lib/i18n/client";
 import { useRuntime } from "../../lib/use-runtime";
 
 /** A lesson's example: editable, compiled and run in the browser, next to the output the lesson expects. */
-export function RunnableCode({ code: initial, language: languageId, file, expected }: { code: string; language: string; file: string; expected?: string }) {
+export const RunnableCode = ({ code: initial, language: languageId, file, expected }: { code: string; language: string; file: string; expected?: string }) => {
   const m = useMessages();
   const l = m.lesson;
   const language = LANGUAGES.find((x) => x.id === languageId) ?? LANGUAGES[0]!;
@@ -19,7 +19,7 @@ export function RunnableCode({ code: initial, language: languageId, file, expect
   const [outcome, setOutcome] = useState<{ result: RunResult } | { log: string } | null>(null);
   const lines = code.split("\n").length;
 
-  async function run() {
+  const run = async () => {
     setOutcome(null);
     await withRuntime(async (runtime, step) => {
       step(m.playground.compiling);
@@ -29,7 +29,7 @@ export function RunnableCode({ code: initial, language: languageId, file, expect
       step(m.playground.running);
       setOutcome({ result: await runtime.run(compiled.artifact, { stdin: "", limits: DEFAULT_LIMITS }) });
     });
-  }
+  };
 
   return (
     <figure className="example" data-testid="example">
@@ -64,4 +64,4 @@ export function RunnableCode({ code: initial, language: languageId, file, expect
       )}
     </figure>
   );
-}
+};

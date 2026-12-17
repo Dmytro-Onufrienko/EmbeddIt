@@ -8,7 +8,7 @@ import { LOCALES } from "../lib/i18n/locales";
 const NAMES = { en: "English", uk: "Українська" } as const;
 
 /** Links to the same page in each locale. */
-export function LanguageSwitcher() {
+export const LanguageSwitcher = () => {
   const current = useLocale();
   const rest = usePathname().split("/").slice(2).join("/");
   return (
@@ -26,4 +26,4 @@ export function LanguageSwitcher() {
       )}
     </span>
   );
-}
+};

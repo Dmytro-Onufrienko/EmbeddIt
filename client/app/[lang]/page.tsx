@@ -4,7 +4,7 @@ import { serverGet } from "../../lib/api/server";
 import type { CourseOutline } from "../../lib/api/types";
 import { localeParam } from "../../lib/i18n/server";
 
-export default async function Home({ params }: PageProps<"/[lang]">) {
+const Home = async ({ params }: PageProps<"/[lang]">) => {
   const { lang, m } = await localeParam(params);
   const [courses, done] = await Promise.all([serverGet<CourseOutline[]>(`/courses?lang=${lang}`), progress()]);
   const mark = (finished: boolean, label: string) => finished && <span className="solved"> ✓ {label}</span>;
@@ -51,4 +51,5 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       ))}
     </>
   );
-}
+};
+export default Home;

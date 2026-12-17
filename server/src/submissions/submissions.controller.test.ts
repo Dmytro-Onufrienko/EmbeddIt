@@ -8,11 +8,11 @@ const request = { userId: "u1" } as SignedInRequest;
 const body = { task: "a/b/c/d", files: { "main.c": "" } };
 const statusOf = (promise: Promise<unknown>) => promise.then(() => 200, (e: unknown) => (e as HttpException).getStatus());
 
-function setup(judge: SubmissionsService["judge"]) {
+const setup = (judge: SubmissionsService["judge"]) => {
   const saved: unknown[] = [];
   const records = { save: async (record: unknown) => saved.push(record) };
   return { saved, controller: new SubmissionsController({ judge } as SubmissionsService, records as never) };
-}
+};
 
 describe("SubmissionsController", () => {
   const { controller: accept, saved } = setup(async () => ({ verdict: "AC" }) as never);

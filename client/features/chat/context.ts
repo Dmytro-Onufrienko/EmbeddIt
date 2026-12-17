@@ -19,11 +19,11 @@ export const codeOf = (files: Record<string, string>) => {
 };
 
 /** A short account of a result for the model: the verdict, the compiler errors or the first failed test. */
-export function verdictOf(result: PublicJudgeResult): string {
+export const verdictOf = (result: PublicJudgeResult): string => {
   if (result.verdict === "CE") return ["CE", ...result.compile.diagnostics.slice(0, 5).map((d) => `${d.line ?? "?"}:${d.column ?? "?"} ${d.message}`)].join("\n");
   const failed = result.tests.find((t) => t.verdict !== "AC");
   if (!failed) return result.verdict;
   if (failed.hidden) return `${result.verdict} on hidden test ${failed.index + 1}`;
   const cut = (s: string) => (s.length > 600 ? `${s.slice(0, 600)}…` : s);
   return `${result.verdict} on test ${failed.index + 1}\ninput:\n${cut(failed.input)}\nexpected:\n${cut(failed.expected)}\nactual:\n${cut(failed.run.stdout)}`;
-}
+};

@@ -10,11 +10,11 @@ const TIMEOUT = 300_000;
 // The real entry over stdio, as an MCP client starts it: also catches anything written to stdout besides the protocol.
 const client = new Client({ name: "test", version: "0" });
 
-async function call(name: string, args: Record<string, unknown> = {}) {
+const call = async (name: string, args: Record<string, unknown> = {}) => {
   const result = (await client.callTool({ name, arguments: args })) as { content: { text: string }[]; isError?: boolean };
   const text = result.content[0]!.text;
   return { text, isError: result.isError ?? false, data: result.isError ? undefined : JSON.parse(text) };
-}
+};
 
 beforeAll(async () => {
   // Plain Node, as .mcp.json starts it (not `pnpm exec`: in CI pnpm prints its dependency check to stdout).

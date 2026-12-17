@@ -1,5 +1,5 @@
 /** n telemetry lines. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 1717;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -12,4 +12,5 @@ export default function generate(n: number): string {
     out.push(l);
   }
   return `${n}\n${out.join("\n")}\n`;
-}
+};
+export default generate;

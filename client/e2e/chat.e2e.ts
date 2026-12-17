@@ -7,10 +7,10 @@ const TASK = "/en/tasks/c/01-basics/03-data/01-arrays/01-array-sum";
 const DIR = new URL("../../content/courses/c/01-basics/03-data/01-arrays/tasks/01-array-sum/", import.meta.url);
 const lastRequest = async () => (await (await fetch(`http://localhost:${FAKE_AI_PORT}/last`)).json()) as { messages: { role: string; content: string }[] };
 
-async function ask(page: import("@playwright/test").Page, question: string) {
+const ask = async (page: import("@playwright/test").Page, question: string) => {
   await page.getByRole("textbox", { name: "Your question" }).fill(question);
   await page.getByRole("button", { name: "Send" }).click();
-}
+};
 
 test("the tutor answers about the task with the learner's code, and never sees hidden tests or the reference", async ({ page }) => {
   await page.goto(TASK);

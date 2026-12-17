@@ -1,5 +1,5 @@
 /** n pairs of numbers up to about 10^9. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -10,4 +10,5 @@ export default function generate(n: number): string {
     out.push(`${rnd(1000000) * 1000 + 1} ${rnd(1000000) * 997 + 3}`);
   }
   return `${n}\n${out.join("\n")}\n`;
-}
+};
+export default generate;

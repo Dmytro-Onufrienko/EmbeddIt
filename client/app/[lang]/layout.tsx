@@ -12,16 +12,16 @@ import "./globals.css";
 /** Only the listed locales exist; the proxy redirects paths without one. */
 export const dynamicParams = false;
 
-export function generateStaticParams() {
+export const generateStaticParams = () => {
   return LOCALES.map((lang) => ({ lang }));
-}
+};
 
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+export const generateMetadata = async ({ params }: LayoutProps<"/[lang]">): Promise<Metadata> => {
   const { lang } = await params;
   return { title: "EmbeddIt", description: isLocale(lang) ? MESSAGES[lang].meta.description : undefined };
-}
+};
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+const RootLayout = async ({ children, params }: LayoutProps<"/[lang]">) => {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const m = MESSAGES[lang];
@@ -43,4 +43,5 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </body>
     </html>
   );
-}
+};
+export default RootLayout;

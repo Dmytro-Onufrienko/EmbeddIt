@@ -1,5 +1,5 @@
 /** n NMEA-like lines: valid ones (upper or lower hex) and corrupted ones. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 1212;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -16,4 +16,5 @@ export default function generate(n: number): string {
     out.push(`$${p}*${hex(x, rnd(2) === 0)}`);
   }
   return `${n}\n${out.join("\n")}\n`;
-}
+};
+export default generate;

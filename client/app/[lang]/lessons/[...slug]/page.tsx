@@ -14,11 +14,11 @@ const load = cache(async (params: PageProps<"/[lang]/lessons/[...slug]">["params
   return { lang, m, lesson: await serverGet<LessonPage>(`/lessons/${slug.map(encodeURIComponent).join("/")}?lang=${lang}`) };
 });
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/lessons/[...slug]">): Promise<Metadata> {
+export const generateMetadata = async ({ params }: PageProps<"/[lang]/lessons/[...slug]">): Promise<Metadata> => {
   return { title: `${(await load(params)).lesson.title} · EmbeddIt` };
-}
+};
 
-export default async function Lesson({ params }: PageProps<"/[lang]/lessons/[...slug]">) {
+const Lesson = async ({ params }: PageProps<"/[lang]/lessons/[...slug]">) => {
   const [{ lang, m, lesson }, done] = await Promise.all([load(params), progress()]);
   return (
     <article>
@@ -46,4 +46,5 @@ export default async function Lesson({ params }: PageProps<"/[lang]/lessons/[...
       <ChatDrawer page={{ kind: "lesson", slug: lesson.slug }} />
     </article>
   );
-}
+};
+export default Lesson;

@@ -12,7 +12,7 @@ import { chatContext, clearChatContext } from "./context";
 
 type Message = { role: "user" | "assistant"; content: string };
 
-export function ChatDrawer({ page }: { page: { kind: "lesson" | "task"; slug: string } }) {
+export const ChatDrawer = ({ page }: { page: { kind: "lesson" | "task"; slug: string } }) => {
   const t = useMessages().chat;
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ export function ChatDrawer({ page }: { page: { kind: "lesson" | "task"; slug: st
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
-  async function send(question: string) {
+  const send = async (question: string) => {
     if (busy || !question.trim()) return;
     const history = messages.filter((m) => m.content);
     setMessages([...history, { role: "user", content: question }, { role: "assistant", content: "" }]);
@@ -45,7 +45,7 @@ export function ChatDrawer({ page }: { page: { kind: "lesson" | "task"; slug: st
     } finally {
       setBusy(false);
     }
-  }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -134,10 +134,10 @@ export function ChatDrawer({ page }: { page: { kind: "lesson" | "task"; slug: st
       )}
     </>
   );
-}
+};
 
 /** Plain text with ``` code blocks; no Markdown renderer for model output (nothing it writes becomes HTML). */
-function Answer({ text }: { text: string }) {
+const Answer = ({ text }: { text: string }) => {
   return (
     <div className={styles.answer} data-testid="chat-answer">
       {text.split(/```[\w+-]*\n?/).map((part, i) =>
@@ -145,4 +145,4 @@ function Answer({ text }: { text: string }) {
       )}
     </div>
   );
-}
+};

@@ -2,12 +2,12 @@ import { describe, expect, test } from "vitest";
 import { HIDDEN, limitCode } from "./guard.ts";
 
 /** The text through the guard, fed in the given chunks. */
-async function guard(chunks: string[], lang: "en" | "uk" = "en") {
+const guard = async (chunks: string[], lang: "en" | "uk" = "en") => {
   const source = new ReadableStream<string>({ start: (c) => (chunks.forEach((x) => c.enqueue(x)), c.close()) });
   let out = "";
   for await (const part of source.pipeThrough(limitCode(lang))) out += part;
   return out;
-}
+};
 const everySplit = (text: string) => [[text], [...text], text.split(/(?<=\n)/)];
 
 describe("limitCode", () => {

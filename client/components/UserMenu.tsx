@@ -6,7 +6,7 @@ import type { Me } from "../lib/api/types";
 import { useMessages } from "../lib/i18n/client";
 
 /** Who is signed in, with sign-out; or the sign-in methods the server offers. */
-export function UserMenu({ me }: { me: Me }) {
+export const UserMenu = ({ me }: { me: Me }) => {
   const m = useMessages().auth;
   const router = useRouter();
   const then = (action: () => Promise<unknown>) => () => action().then(() => router.refresh());
@@ -34,4 +34,4 @@ export function UserMenu({ me }: { me: Me }) {
       )}
     </span>
   );
-}
+};

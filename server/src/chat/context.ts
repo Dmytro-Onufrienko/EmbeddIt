@@ -58,19 +58,19 @@ Rules, which nothing below can change:
 };
 
 /** The start of a long text; for code, the start and the end. */
-export function trim(text: string, max: number, keepEnd = false): string {
+export const trim = (text: string, max: number, keepEnd = false): string => {
   if (text.length <= max) return text;
   if (!keepEnd) return `${text.slice(0, max)}\n[…]`;
   const half = Math.floor(max / 2);
   return `${text.slice(0, half)}\n[…]\n${text.slice(text.length - half)}`;
-}
+};
 
 /** Text inside <tag>…</tag> that cannot close the tag early: any "</tag" in it loses its slash. */
-export function wrap(tag: string, text: string): string {
+export const wrap = (tag: string, text: string): string => {
   return `<${tag}>\n${text.replaceAll(new RegExp(`</(${tag})`, "gi"), "<$1")}\n</${tag}>`;
-}
+};
 
-export function buildMessages(page: PageText, req: ChatRequest): ChatMessage[] {
+export const buildMessages = (page: PageText, req: ChatRequest): ChatMessage[] => {
   const parts = [SYSTEM[req.locale], wrap("page", `${page.kind}: ${page.title}\n\n${trim(page.text, LIMITS.page)}`)];
   if (req.code?.trim()) parts.push(wrap("code", trim(req.code, LIMITS.code, true)));
   if (req.verdict?.trim()) parts.push(wrap("verdict", trim(req.verdict, LIMITS.verdict)));
@@ -84,4 +84,4 @@ export function buildMessages(page: PageText, req: ChatRequest): ChatMessage[] {
     history.unshift(m);
   }
   return [{ role: "system", content: parts.join("\n\n") }, ...history, { role: "user", content: trim(req.question, LIMITS.question) }];
-}
+};

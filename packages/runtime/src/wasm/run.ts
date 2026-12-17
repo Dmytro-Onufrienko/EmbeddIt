@@ -61,7 +61,7 @@ type Exports = {
 type Import = (...args: never[]) => number;
 
 /** Small deterministic generator (xorshift32) for random_get. */
-function randomBytes(seed: { state: number }, out: Uint8Array) {
+const randomBytes = (seed: { state: number }, out: Uint8Array) => {
   for (let i = 0; i < out.length; i++) {
     let x = seed.state;
     x ^= x << 13;
@@ -70,10 +70,10 @@ function randomBytes(seed: { state: number }, out: Uint8Array) {
     seed.state = x >>> 0;
     out[i] = x & 0xff;
   }
-}
+};
 
 /** Trap messages differ between V8, SpiderMonkey and JavaScriptCore; map them to one explanation each. */
-function trapMessage(error: WebAssembly.RuntimeError): string {
+const trapMessage = (error: WebAssembly.RuntimeError): string => {
   const m = error.message;
   if (/unreachable/i.test(m)) return "the program stopped: abort(), a failed assert() or __builtin_trap()";
   if (/out of bounds|index out of range/i.test(m)) return "invalid memory access (outside the program's memory)";
@@ -81,21 +81,21 @@ function trapMessage(error: WebAssembly.RuntimeError): string {
   if (/signature|wrong type/i.test(m)) return "a call through a function pointer of the wrong type";
   if (/overflow|unrepresentable/i.test(m)) return "a value too large for an integer conversion";
   return m;
-}
+};
 
 const compiledModules = new WeakMap<Uint8Array, Promise<WebAssembly.Module>>();
 
 /** Compiles each artifact once: a submit runs the same program on many tests. */
-export function compiled(wasm: Uint8Array): Promise<WebAssembly.Module> {
+export const compiled = (wasm: Uint8Array): Promise<WebAssembly.Module> => {
   let pending = compiledModules.get(wasm);
   if (!pending) {
     pending = WebAssembly.compile(wasm as Uint8Array<ArrayBuffer>);
     compiledModules.set(wasm, pending);
   }
   return pending;
-}
+};
 
-export async function runWasm(wasm: Uint8Array, request: RunRequest): Promise<RunResult<WasmMetrics>> {
+export const runWasm = async (wasm: Uint8Array, request: RunRequest): Promise<RunResult<WasmMetrics>> => {
   const { limits } = request;
   checkLimits(limits);
   const encoder = new TextEncoder();
@@ -425,4 +425,4 @@ export async function runWasm(wasm: Uint8Array, request: RunRequest): Promise<Ru
     fault,
     metrics,
   };
-}
+};

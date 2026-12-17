@@ -6,7 +6,7 @@ import { useMessages } from "../../lib/i18n/client";
 import styles from "./task.module.css";
 
 /** One test: its verdict, and for a failed visible test the input, expected and actual output. */
-export function TestResultItem({ test }: { test: TestResult }) {
+export const TestResultItem = ({ test }: { test: TestResult }) => {
   const m = useMessages();
   const failed = test.verdict !== "AC";
   return (
@@ -33,4 +33,4 @@ export function TestResultItem({ test }: { test: TestResult }) {
       )}
     </li>
   );
-}
+};

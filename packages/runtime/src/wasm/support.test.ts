@@ -7,7 +7,7 @@ import { SUPPORT_COMPILE_FLAGS, SUPPORT_LINK_FLAGS, supportFiles } from "./suppo
 const TIMEOUT = 300_000;
 type Tree = { [name: string]: Tree | string };
 
-function tree(files: SourceFile[]): Tree {
+const tree = (files: SourceFile[]): Tree => {
   const root: Tree = {};
   for (const { path, content } of files) {
     const parts = path.split("/");
@@ -16,9 +16,9 @@ function tree(files: SourceFile[]): Tree {
     dir[parts.at(-1)!] = content;
   }
   return root;
-}
+};
 
-async function build(source: string, opts: { cpp?: boolean; optimization?: string; flags?: string[] } = {}) {
+const build = async (source: string, opts: { cpp?: boolean; optimization?: string; flags?: string[] } = {}) => {
   const main = opts.cpp ? "main.cpp" : "main.c";
   const args = [opts.optimization ?? "-O0", ...SUPPORT_COMPILE_FLAGS, ...SUPPORT_LINK_FLAGS, "-fno-exceptions", ...(opts.flags ?? [])];
   // C++ tasks compile the support file as C++ too.
@@ -33,7 +33,7 @@ async function build(source: string, opts: { cpp?: boolean; optimization?: strin
   } catch {
     throw new Error(log.join(""));
   }
-}
+};
 
 type Outcome = {
   ub: { kind: string; file: string; line: number; column: number } | null;
@@ -43,7 +43,7 @@ type Outcome = {
   exports: Record<string, (...args: number[]) => number>;
 };
 
-async function run(wasm: Uint8Array<ArrayBuffer>, heapLimit = 0xffffffff): Promise<Outcome> {
+const run = async (wasm: Uint8Array<ArrayBuffer>, heapLimit = 0xffffffff): Promise<Outcome> => {
   const wasi = new WASI({ version: "preview1", args: ["m"], returnOnExit: true });
   const memory = { current: null as WebAssembly.Memory | null };
   const outcome: Outcome = { ub: null, memoryLimit: false, regions: [], trapped: false, exports: {} };
@@ -67,7 +67,7 @@ async function run(wasm: Uint8Array<ArrayBuffer>, heapLimit = 0xffffffff): Promi
     outcome.trapped = true;
   }
   return outcome;
-}
+};
 
 const PRELUDE = `#include <limits.h>
 #include <stdint.h>

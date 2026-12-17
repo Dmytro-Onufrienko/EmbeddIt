@@ -1,5 +1,5 @@
 /** A palindrome of n letters whose second half is in upper case: every pair has to be compared. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const half: string[] = [];
   for (let i = 0; i < n / 2; i++) {
@@ -7,4 +7,5 @@ export default function generate(n: number): string {
     half.push(String.fromCharCode(97 + ((s >>> 8) % 26)));
   }
   return `${n}\n${half.join("")}${half.reverse().join("").toUpperCase()}\n`;
-}
+};
+export default generate;

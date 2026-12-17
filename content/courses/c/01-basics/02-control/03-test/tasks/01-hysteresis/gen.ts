@@ -1,5 +1,5 @@
 /** Thresholds 40 and 60, then n readings in [0, 100). */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 2024;
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
@@ -7,4 +7,5 @@ export default function generate(n: number): string {
     out.push(String((s >>> 8) % 100));
   }
   return `40 60 ${n}\n${out.join(" ")}\n`;
-}
+};
+export default generate;

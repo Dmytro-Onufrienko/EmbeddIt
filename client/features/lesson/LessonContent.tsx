@@ -8,7 +8,7 @@ type Segment = { html: string } | { run: string; language: string; expected?: st
  * The lesson's Markdown, with each ```c run block as an example the learner runs, and the ```output block right
  * after it as the expected output. ```c fragment is a plain code block (it does not compile on its own).
  */
-export function split(markdown: string): Segment[] {
+export const split = (markdown: string): Segment[] => {
   const tokens = marked.lexer(markdown);
   const segments: Segment[] = [];
   let prose: Token[] = [];
@@ -30,9 +30,9 @@ export function split(markdown: string): Segment[] {
   }
   flush();
   return segments;
-}
+};
 
-export function LessonContent({ markdown }: { markdown: string }) {
+export const LessonContent = ({ markdown }: { markdown: string }) => {
   let examples = 0;
   return (
     <>
@@ -45,4 +45,4 @@ export function LessonContent({ markdown }: { markdown: string }) {
       )}
     </>
   );
-}
+};

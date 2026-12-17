@@ -63,7 +63,7 @@ export type Classification = {
 };
 
 /** Solves the small linear system M·x = v by Gaussian elimination with partial pivoting; null if singular. */
-function solve(m: number[][], v: number[]): number[] | null {
+const solve = (m: number[][], v: number[]): number[] | null => {
   const k = v.length;
   const a = m.map((row, i) => [...row, v[i]!]);
   for (let col = 0; col < k; col++) {
@@ -78,13 +78,13 @@ function solve(m: number[][], v: number[]): number[] | null {
     }
   }
   return a.map((row, i) => row[k]! / row[i]!);
-}
+};
 
 /**
  * Least squares y ≈ Σ coef·basis + b with every basis coefficient ≥ 0 (a basis with a negative coefficient is
  * dropped and the fit repeated). Returns the RMS residual, or Infinity when the first (class) term is dropped.
  */
-function fitPolynomial(ns: number[], ys: number[], bases: ((n: number) => number)[]): number {
+const fitPolynomial = (ns: number[], ys: number[], bases: ((n: number) => number)[]): number => {
   // Columns scaled to [0, 1] before any product, so large n³ values cannot overflow or lose precision.
   const columns = bases.map((f) => ns.map(f));
   const scales = columns.map((col) => Math.max(...col.map(Math.abs)) || 1);
@@ -106,10 +106,10 @@ function fitPolynomial(ns: number[], ys: number[], bases: ((n: number) => number
     sum += (predicted - y[i]!) ** 2;
   }
   return Math.sqrt(sum / ns.length) * yScale;
-}
+};
 
 /** y ≈ e^(αn+β) fitted on ln y; Infinity unless it grows with a base of at least 1.1. */
-function fitExponential(ns: number[], ys: number[]): number {
+const fitExponential = (ns: number[], ys: number[]): number => {
   if (ys.some((v) => v <= 0)) return Number.POSITIVE_INFINITY;
   const ln = ys.map(Math.log);
   const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
@@ -121,10 +121,10 @@ function fitExponential(ns: number[], ys: number[]): number {
   let sum = 0;
   for (let i = 0; i < ns.length; i++) sum += (Math.exp(alpha * ns[i]! + beta) - ys[i]!) ** 2;
   return Math.sqrt(sum / ns.length);
-}
+};
 
 /** Slope of ln(y − y₀) against ln n over the three largest sizes (far from n₀, where the subtraction distorts). */
-function effectiveExponent(ns: number[], ys: number[]): number | null {
+const effectiveExponent = (ns: number[], ys: number[]): number | null => {
   const points = ns
     .map((n, i) => [Math.log(n), Math.log(ys[i]! - ys[0]!)] as const)
     .slice(-3)
@@ -134,9 +134,9 @@ function effectiveExponent(ns: number[], ys: number[]): number | null {
   const my = points.reduce((s, [, y]) => s + y, 0) / points.length;
   const sxx = points.reduce((s, [x]) => s + (x - mx) ** 2, 0);
   return sxx ? points.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / sxx : null;
-}
+};
 
-export function classify(samples: Sample[]): Classification {
+export const classify = (samples: Sample[]): Classification => {
   if (samples.some((s) => !(s.n >= 1 && Number.isFinite(s.n)) || !(s.value >= 0 && Number.isFinite(s.value)))) {
     throw new Error("sizes must be finite and ≥ 1, values finite and ≥ 0");
   }
@@ -188,9 +188,9 @@ export function classify(samples: Sample[]): Classification {
     span,
     fits,
   };
-}
+};
 
 /** -1: better than the ideal, 0: equal, 1: worse. */
-export function compareClasses(measured: ComplexityClass, ideal: ComplexityClass): -1 | 0 | 1 {
+export const compareClasses = (measured: ComplexityClass, ideal: ComplexityClass): -1 | 0 | 1 => {
   return Math.sign(COMPLEXITY_CLASSES.indexOf(measured) - COMPLEXITY_CLASSES.indexOf(ideal)) as -1 | 0 | 1;
-}
+};

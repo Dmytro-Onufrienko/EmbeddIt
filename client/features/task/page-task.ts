@@ -12,7 +12,7 @@ export type PageTask = Omit<TaskPage, "statement" | "hints" | "solutionNote"> & 
 
 const html = (markdown: string) => marked.parse(markdown, { async: false });
 
-export async function pageTask(slug: string[], locale: Locale): Promise<PageTask> {
+export const pageTask = async (slug: string[], locale: Locale): Promise<PageTask> => {
   const { statement, hints, solutionNote, ...task } = await serverGet<TaskPage>(`/tasks/${slug.map(encodeURIComponent).join("/")}?lang=${locale}`);
   return { ...task, statementHtml: html(statement), hints: hints.map((h) => ({ title: h.title, html: html(h.body) })), solutionNoteHtml: html(solutionNote) };
-}
+};

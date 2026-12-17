@@ -1,5 +1,5 @@
 /** a buffer of n values and n / 16 operations with short counts, some invalid. */
-export default function generate(n: number): string {
+const generate = (n: number): string => {
   let s = 1919;
   const rnd = (m: number): number => {
     s = (Math.imul(s, 1103515245) + 12345) >>> 0;
@@ -13,4 +13,5 @@ export default function generate(n: number): string {
     else ops.push(`${rnd(n)} ${rnd(n)} ${rnd(32)}`);
   }
   return `${n} ${q}\n${buf.join(" ")}\n${ops.join("\n")}\n`;
-}
+};
+export default generate;

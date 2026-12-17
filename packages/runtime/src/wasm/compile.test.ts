@@ -16,13 +16,13 @@ const request = (files: Record<string, string>, language = "c", std = language =
   optimization: "O1",
 });
 
-function artifact(result: CompileResult): Uint8Array<ArrayBuffer> {
+const artifact = (result: CompileResult): Uint8Array<ArrayBuffer> => {
   if (!result.ok) throw new Error(`compile failed:\n${result.log}`);
   return result.artifact.data as Uint8Array<ArrayBuffer>;
-}
+};
 
 /** Minimal runner for these tests: stdout text, exit status and a reported UB kind. */
-async function run(wasm: Uint8Array<ArrayBuffer>, heapLimit = 0xffffffff) {
+const run = async (wasm: Uint8Array<ArrayBuffer>, heapLimit = 0xffffffff) => {
   const { mkdtempSync, openSync, closeSync, readFileSync, rmSync } = await import("node:fs");
   const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
@@ -50,7 +50,7 @@ async function run(wasm: Uint8Array<ArrayBuffer>, heapLimit = 0xffffffff) {
     closeSync(fd);
     rmSync(dir, { recursive: true, force: true });
   }
-}
+};
 
 describe("language standards", () => {
   const c: [string, string, string][] = [

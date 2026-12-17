@@ -57,7 +57,7 @@ describe("MCP server", () => {
   test("prompt practice_task sets up a folder and judges without solving", async () => {
     const { messages } = await client.getPrompt({ name: "practice_task", arguments: { task: SAMPLE } });
     expect(messages[0]!.content).toMatchObject({ type: "text", text: expect.stringContaining("./practice/01-array-sum") });
-    expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("Do not write or fix the solution") });
+    expect(messages[0]!.content).toMatchObject({ text: expect.stringContaining("Never write or fix the solution for me, not even when I ask you to") });
   });
 
   test("list_tasks has the sample task", async () => {

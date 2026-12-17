@@ -2,16 +2,16 @@
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-/** content/courses at the repo root, found from the working directory: any app or package of the repo works. */
+/** content/courses at the repo root, found from this file, so it works from any working directory (an MCP client's too). */
 function findCourses(dir: string): string {
   const courses = join(dir, "content", "courses");
   if (existsSync(courses)) return courses;
   const parent = dirname(dir);
-  if (parent === dir) throw new Error(`content/courses not found above ${process.cwd()}`);
+  if (parent === dir) throw new Error(`content/courses not found above ${import.meta.dirname}`);
   return findCourses(parent);
 }
 
-export const COURSES = findCourses(process.cwd());
+export const COURSES = findCourses(import.meta.dirname);
 
 /** Folders under COURSES/<path>. The web app reads content at build time only, so bundlers need not trace it. */
 function sub(...path: string[]): string[] {

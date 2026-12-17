@@ -103,6 +103,10 @@ describe("chainOf", () => {
     expect(chain.filter((p) => p.apiKey).map((p) => p.name)).toEqual(["groq"]);
   });
 
+  it("an empty AI_CHAIN (as .env.example and docker compose leave it) means the default", () => {
+    expect(chainOf({ AI_CHAIN: "", GROQ_API_KEY: "g" }).map((p) => p.name)).toEqual(DEFAULT_CHAIN.split(",").map((e) => e.split(":")[0]));
+  });
+
   it("reads AI_CHAIN, keeps colons in model names and drops unknown providers", () => {
     const chain = chainOf({ ...env, AI_CHAIN: "openrouter:meta/llama:free, nope:x, cloudflare:@cf/a/b", CLOUDFLARE_ACCOUNT_ID: "acc", CLOUDFLARE_API_TOKEN: "tok" });
     expect(chain.map((p) => [p.name, p.model])).toEqual([["openrouter", "meta/llama:free"], ["cloudflare", "@cf/a/b"]]);

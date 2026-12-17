@@ -24,7 +24,7 @@ const ENDPOINTS: Record<string, (env: Env) => { baseUrl: string; apiKey?: string
 
 /** The chain entries in order; `apiKey` is empty for a provider whose keys are not set (it is skipped). */
 export function chainOf(env: Env): Provider[] {
-  return (env.AI_CHAIN ?? DEFAULT_CHAIN).split(",").flatMap((entry) => {
+  return (env.AI_CHAIN || DEFAULT_CHAIN).split(",").flatMap((entry) => {
     const [name = "", ...model] = entry.trim().split(":");
     const endpoint = ENDPOINTS[name];
     if (!endpoint || !model.length) return [];

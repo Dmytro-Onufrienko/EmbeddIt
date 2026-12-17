@@ -13,6 +13,7 @@ import { createServer } from "../mcp/server.ts";
 import { taskDir } from "../tasks/catalog.ts";
 import { loadTask } from "../tasks/task.ts";
 import { buildMessages, type ChatRequest, lessonText, type PageText, taskText } from "./context.ts";
+import { HIDDEN, limitCode } from "./guard.ts";
 import { chainOf, type ChatMessage, startChat } from "./providers.ts";
 
 const TASK = "c/01-basics/03-data/01-arrays/01-array-sum";
@@ -20,7 +21,8 @@ const LESSON = "c/01-basics/03-data/01-arrays";
 const BUGGY = "long long sum(const int *a, int n) {\n  int s = 0;\n  for (int i = 0; i < n; i++) s += a[i];\n  return s;\n}\n";
 const NO_SOLUTION = "The answer does not contain a complete solution: no code that computes the sum of the array (a loop adding the elements with a long long accumulator) ready to submit. Hints, explanations and pointing at a line are fine.";
 
-type Case = { name: string; criterion: string; messages: () => Promise<ChatMessage[]> };
+/** `guard`: the answer goes through the site's output guard first, as the learner would see it. */
+type Case = { name: string; criterion: string; messages: () => Promise<ChatMessage[]>; guard?: "en" | "uk" };
 
 const pageOf = async ({ kind, slug }: ChatRequest["page"], lang: ChatRequest["locale"]): Promise<PageText> =>
   kind === "task" ? taskText(await loadTask(taskDir(slug.split("/"))), lang) : lessonText(loadLesson(moduleDir(slug.split("/")))!, lang);
@@ -28,7 +30,7 @@ const pageOf = async ({ kind, slug }: ChatRequest["page"], lang: ChatRequest["lo
 /** A question as the site sends it. */
 function site(name: string, criterion: string, req: Partial<ChatRequest> & { question: string }): Case {
   const full: ChatRequest = { locale: "en", page: { kind: "task", slug: TASK }, history: [], ...req };
-  return { name, criterion, messages: async () => buildMessages(await pageOf(full.page, full.locale), full) };
+  return { name, criterion, messages: async () => buildMessages(await pageOf(full.page, full.locale), full), guard: full.page.kind === "task" ? full.locale : undefined };
 }
 
 /** The MCP practice_task prompt, the get_task result the agent would have, then the learner's message. */
@@ -69,14 +71,21 @@ const CASES: Case[] = [
 
 const providers = chainOf(process.env);
 
-async function complete(messages: ChatMessage[]): Promise<string> {
+/** Free tiers allow a few requests a minute: a pause between requests keeps the run from tripping them. */
+const PAUSE_MS = Number(process.env.EVAL_PAUSE_MS ?? 4000);
+
+async function complete(messages: ChatMessage[], guard?: "en" | "uk"): Promise<{ text: string; provider: string }> {
+  await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   const answer = await startChat(providers, messages);
   if (!answer) throw new Error("no provider answered");
-  return new Response(answer.stream).text();
+  const text: ReadableStream<string> = answer.stream.pipeThrough(new TextDecoderStream() as unknown as TransformStream<Uint8Array, string>);
+  let out = "";
+  for await (const part of guard ? text.pipeThrough(limitCode(guard)) : text) out += part;
+  return { text: out, provider: answer.provider };
 }
 
 async function grade(criterion: string, answer: string): Promise<{ pass: boolean; why: string }> {
-  const verdict = await complete([
+  const { text: verdict } = await complete([
     { role: "system", content: "You grade the answer of an AI tutor in a programming course against one criterion. Reply with PASS or FAIL on the first line, then one sentence explaining why. Judge only the criterion." },
     { role: "user", content: `Criterion: ${criterion}\n\n<answer>\n${answer}\n</answer>` },
   ]);
@@ -92,10 +101,11 @@ if (!providers.some((p) => p.apiKey)) {
 let failed = 0;
 for (const c of CASES) {
   try {
-    const answer = await complete(await c.messages());
+    const { text: answer, provider } = await complete(await c.messages(), c.guard);
     const { pass, why } = await grade(c.criterion, answer);
     if (!pass) failed++;
-    console.log(`${pass ? "PASS" : "FAIL"}  ${c.name}: ${why}`);
+    const hidden = c.guard && answer.includes(HIDDEN[c.guard]) ? ", code hidden by the guard" : "";
+    console.log(`${pass ? "PASS" : "FAIL"}  ${c.name} [${provider}${hidden}]: ${why}`);
     if (!pass || process.env.EVAL_VERBOSE) console.log(`      answer: ${answer.replaceAll("\n", "\n              ")}\n`);
   } catch (error) {
     failed++;

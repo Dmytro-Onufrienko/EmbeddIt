@@ -117,6 +117,16 @@ describe("ChatController", () => {
     expect(calls).toEqual(["take"]);
   });
 
+  test("on a task, a long code block in the answer is hidden; on a lesson it is shown", async () => {
+    const code = "See:\n```c\na\nb\nc\nd\n```\n";
+    const task = setup(code);
+    await task.controller.ask(ask("solve it"), request, task.response);
+    expect(task.sent.join("")).toBe("See:\n[code hidden: the tutor gives hints, not solutions]\n");
+    const lesson = setup(code);
+    await lesson.controller.ask(ask("example?", { page: { kind: "lesson", slug: LESSON } }), request, lesson.response);
+    expect(lesson.sent.join("")).toBe(code);
+  });
+
   test("a bad request is 400 and is not counted", async () => {
     const { controller, response, calls } = setup("x");
     await expect(statusOf(controller.ask({ question: "?" }, request, response))).resolves.toBe(400);

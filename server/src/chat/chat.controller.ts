@@ -5,6 +5,7 @@ import { pipeline } from "node:stream/promises";
 import { SessionGuard, type SignedInRequest } from "../auth/session.guard.ts";
 import { ChatService } from "./chat.service.ts";
 import { buildMessages, chatRequest } from "./context.ts";
+import { limitCode } from "./guard.ts";
 
 /**
  * POST /chat: a signed-in learner asks about the lesson or task they are on. The answer streams as plain text.
@@ -20,16 +21,19 @@ export class ChatController {
     const parsed = chatRequest.safeParse(body);
     if (!parsed.success) throw new BadRequestException(parsed.error.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`));
     const { page, locale } = parsed.data;
-    const text = await this.chat.page(page.kind, page.slug, locale);
+    const pageText = await this.chat.page(page.kind, page.slug, locale);
     if (!(await this.chat.take(request.userId))) throw new HttpException("daily chat limit reached", HttpStatus.TOO_MANY_REQUESTS);
 
-    const answer = await this.chat.start(buildMessages(text, parsed.data));
+    const answer = await this.chat.start(buildMessages(pageText, parsed.data));
     if (!answer) {
       await this.chat.refund(request.userId);
       throw new ServiceUnavailableException("no AI provider answered");
     }
     response.status(200).set({ "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-ai-provider": answer.provider });
+    // On a task, long code blocks are hidden whatever the model wrote (guard.ts).
+    const text: ReadableStream<string> = answer.stream.pipeThrough(new TextDecoderStream() as unknown as TransformStream<Uint8Array, string>);
+    const shown = (page.kind === "task" ? text.pipeThrough(limitCode(locale)) : text).pipeThrough(new TextEncoderStream());
     // The learner closing the page ends the stream, which aborts the provider's request.
-    await pipeline(Readable.fromWeb(answer.stream as import("node:stream/web").ReadableStream), response).catch(() => {});
+    await pipeline(Readable.fromWeb(shown as import("node:stream/web").ReadableStream), response).catch(() => {});
   }
 }

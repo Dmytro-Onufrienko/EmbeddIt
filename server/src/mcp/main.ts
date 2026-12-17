@@ -1,4 +1,4 @@
-/** Entry for MCP clients over stdio: `node server/src/mcp/main.ts`, from anywhere in the repo. */
+/** Entry for MCP clients over stdio: `node <repo>/server/src/mcp/main.ts`, from any working directory. */
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { inProcessRuntime } from "@embeddit/runtime/node";
 import { createServer } from "./server.ts";
